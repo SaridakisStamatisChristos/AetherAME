@@ -1,5 +1,5 @@
 export {parse, analyze, verify, limits, DomainError, LimitError} from "./kernel.js";
-export {check} from "./checker.js";
+export {check,inspectPolynomial} from "./checker.js";
 export {factorPolynomial,polynomialGcd,polynomialDivide,solveLinear,rationalExpression,inequality,AlgebraError,AlgebraLimit} from "./algebra.js";
 export {prove} from "./prover.js";
 export {verifyProof} from "./proof-checker.js";
@@ -16,3 +16,4 @@ export {verifyCalculus} from "./calculus-checker.js";
 export {factorMultivariate,verifyMultivariateFactorization,rationalMultivariate} from "./multivariate.js";
 export {integrateRational,verifyRationalIntegral} from "./rational-integral.js";
 export {elementaryCalculus} from "./elementary-calculus.js";
+export {runDiscoveryCampaign,verifyDiscoveryCampaign,findEquivalencePath,verifyEquivalencePath} from "./discovery-campaign.js";

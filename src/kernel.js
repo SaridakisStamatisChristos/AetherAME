@@ -5,7 +5,7 @@ function createKernel() {
   const fail=(m)=>{throw new DomainError(m)};
   const bound=(v,m)=>{if(!v)throw new LimitError(m)};
   function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a}
-  function q(n,d=1n){if(!d)fail("division by zero");if(d<0n){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;bound(n.toString(2).length<=limits.bits && d.toString(2).length<=limits.bits,"coefficient limit");return [n,d]}
+  function q(n,d=1n){if(!d)fail("division by zero");if(d<0n){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;bound((n<0n?-n:n).toString(2).length<=limits.bits && d.toString(2).length<=limits.bits,"coefficient limit");return [n,d]}
   const qa=(a,b)=>q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
   const qm=(a,b)=>q(a[0]*b[0],a[1]*b[1]);
   const qn=a=>[-a[0],a[1]];
@@ -71,7 +71,7 @@ function createKernel() {
     return result;
   }
   // Replay checks the entire result against the bounded trusted kernel, not arbitrary supplied axioms.
-  function verify(source,certificate){try{const expected=analyze(source);function equal(a,b){if(a===b)return true;if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&equal(a[k],b[k]))}return equal(expected,certificate)}catch{return false}}
+  function verify(source,certificate){try{const expected=analyze(source);function equal(a,b){if(a===b)return true;if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b)||(Array.isArray(a)&&a.length!==b.length))return false;const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&equal(a[k],b[k]))}return equal(expected,certificate)}catch{return false}}
   return Object.freeze({parse,analyze,verify,limits,DomainError,LimitError});
 }
 
