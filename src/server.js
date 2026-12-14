@@ -4,7 +4,7 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 const routes=new Map([
  ["/","web/index.html"],["/web/index.html","web/index.html"],["/web/app.js","web/app.js"],["/web/style.css","web/style.css"],["/web/worker.js","web/worker.js"],
- ...["index","kernel","checker","algebra","logic","proof-checker","prover","transmutation","discovery","workstation","exact-tools","algebra-checker","real-algebra","factor-complete","rational-checker"].map(name=>["/src/"+name+".js","src/"+name+".js"])
+ ...["index","kernel","checker","algebra","logic","proof-checker","prover","transmutation","discovery","workstation","exact-tools","algebra-checker","real-algebra","factor-complete","rational-checker","first-order-core","first-order-checker","first-order"].map(name=>["/src/"+name+".js","src/"+name+".js"])
 ]);
 const types={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",css:"text/css; charset=utf-8"};
 const headers={"Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Cache-Control":"no-store"};

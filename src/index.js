@@ -9,3 +9,5 @@ export {verifyLinear,verifyFactorization,verifyDivision,verifyGcd} from "./algeb
 export {isolateRealRoots,solveRealInequality} from "./real-algebra.js";
 export {factorOverQ} from "./factor-complete.js";
 export {verifyRational} from "./rational-checker.js";
+export {proveFirstOrder} from "./first-order.js";
+export {verifyFirstOrder} from "./first-order-checker.js";
