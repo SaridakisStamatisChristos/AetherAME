@@ -1,7 +1,9 @@
 import {exactToolkit} from "./exact-tools.js";
 import {parse} from "./kernel.js";
 import {inspectPolynomial} from "./checker.js";
-function multivariateVerifier(make,parse,inspect){
+import {factorMultivariate} from "./multivariate.js";
+import {verifyCompleteMultivariateFactorization} from "./factor-checker.js";
+function multivariateVerifier(make,parse,inspect,factor,verifyFactor){
  const key=x=>JSON.stringify(x),cmp=(a,b)=>a<b?-1:a>b?1:0;
  function verifyMultivariateRational(source,record){
   try{
@@ -52,9 +54,30 @@ function multivariateVerifier(make,parse,inspect){
    if(identity.length>4096)throw new k.BudgetError("cross multiplication budget");
    const r=inspect(identity);if(r.status!=="COMPUTED")throw new k.BudgetError("independent identity checker: "+r.status);
    need(r.certificate.status==="IDENTITY","rational identity mismatch");
-   return {status:"VALID",scope:"EXACT_REPRESENTATION_AND_DOMAIN"};
+   need(["REDUCED","PARTIALLY_REDUCED","EXACT_UNREDUCED"].includes(record.reduction),"invalid reduction status");
+   if(record.reduction!=="REDUCED")return {status:"VALID",scope:"EXACT_REPRESENTATION_AND_DOMAIN"};
+   if(d.length===1&&!d[0].powers.length)return {status:"VALID",scope:"REDUCED_REPRESENTATION_AND_DOMAIN"};
+   need(n.length>0,"zero numerator must have unit denominator");
+   const denominator=text(d),factors=factor(denominator),verified=verifyFactor(denominator,factors);
+   if(verified.status==="INVALID")throw Error("invalid denominator factorization evidence");
+   if(factors.status!=="COMPLETE"||verified.status!=="VALID")throw new k.BudgetError("denominator irreducibility proof incomplete");
+   // Independent sparse long division checks whether any irreducible factor of
+   // the denominator divides the claimed numerator.
+   function asMap(terms){return new Map(terms.map(t=>[exponents(t).join(","),read(t.coefficient)]))}
+   const exp=s=>s===""?[]:s.split(",").map(Number);
+   function lead(p){let best=null;for(const s of p.keys()){if(best===null){best=s;continue}const a=exp(s),b=exp(best);for(let i=vars.length-1;i>=0;i--)if(a[i]!==b[i]){if(a[i]>b[i])best=s;break}}return best}
+   function divides(f,n){
+    const divisor=asMap(f),rem=asMap(n),l=lead(divisor),e=exp(l),lc=divisor.get(l);
+    need(divisor.size>0,"empty divisor");
+    while(rem.size){k.tick();const s=lead(rem),a=exp(s);if(a.some((v,i)=>v<e[i]))return false;const shift=a.map((v,i)=>v-e[i]),c=div(rem.get(s),lc);
+     for(const [t,b] of divisor){const h=exp(t).map((v,i)=>v+shift[i]).join(","),z=k.sub(rem.get(h)||k.Z,mul(c,b));if(z[0])rem.set(h,z);else rem.delete(h)}
+    }
+    return true;
+   }
+   for(const f of factors.factors)need(!divides(f,n),"numerator and denominator share an irreducible factor");
+   return {status:"VALID",scope:"REDUCED_REPRESENTATION_AND_DOMAIN"};
   }catch(e){return {status:e.name==="BudgetError"||e.name==="LimitError"?"INCONCLUSIVE":"INVALID",reason:e.message}}
  }
  return verifyMultivariateRational;
 }
-export const verifyMultivariateRational=multivariateVerifier(exactToolkit,parse,inspectPolynomial);
+export const verifyMultivariateRational=multivariateVerifier(exactToolkit,parse,inspectPolynomial,factorMultivariate,verifyCompleteMultivariateFactorization);

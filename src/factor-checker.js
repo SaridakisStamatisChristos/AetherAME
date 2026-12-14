@@ -59,7 +59,8 @@ function multiFactorVerifier(make,factorOverQ,verifyFull,verifyProduct){
   try{
    const k=make(),{need,Z,O,pMul,poly,out,fmt,read,add,mul,eq}=k,vars=record.variables;
    need(record.status==="ZERO"||record.status===(record.unresolved.length?"PARTIAL":"COMPLETE"),"factor status mismatch");
-   if(record.status==="ZERO")return {status:record.factors.length===0&&record.unresolved.length===0?"VALID":"INVALID",scope:"COMPLETE_FACTORIZATION"};
+   if(record.status==="ZERO")return {status:record.sourceCertificate.normalForm.length===0&&read(record.unit)[0]===0n&&record.factors.length===0&&record.unresolved.length===0?"VALID":"INVALID",scope:"COMPLETE_FACTORIZATION"};
+   need(record.sourceCertificate.normalForm.length>0&&read(record.unit)[0]!==0n,"invalid nonzero factor status");
    let attempts=0;
    function proveIrreducible(terms){
     const bounds=vars.map(v=>Math.max(0,...terms.map(t=>t.powers.find(([name])=>name===v)?.[1]||0))),weights=[];let capacity=1;
