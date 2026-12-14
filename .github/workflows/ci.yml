@@ -52,14 +52,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [firefox, webkit]
-    runs-on: ubuntu-latest
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npm install --no-save --package-lock=false playwright@1.66.0
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/cross-browser-smoke.mjs ${{ matrix.engine }}
