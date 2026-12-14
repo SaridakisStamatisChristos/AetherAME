@@ -33,8 +33,8 @@ export function execute(request){
  switch(mode){
  case "identity":{const certificate=ame.analyze(a[0]);return {certificate,verification:ame.check(a[0],certificate)}}
  case "independent":return ame.inspectPolynomial(a[0]);
- case "factor-full":return ame.factorOverQ(JSON.parse(a[0]));
- case "multifactor":{const result=ame.factorMultivariate(a[0]);return {...result,verification:ame.verifyMultivariateFactorization(a[0],result)}}
+ case "factor-full":{const p=JSON.parse(a[0]),result=ame.factorOverQ(p);return {...result,verification:ame.verifyCompleteFactorization(p,result)}}
+ case "multifactor":{const result=ame.factorMultivariate(a[0]);return {...result,verification:ame.verifyCompleteMultivariateFactorization(a[0],result)}}
  case "multirational":{const result=ame.rationalMultivariate(a[0]);return {...result,verification:ame.verifyMultivariateRational(a[0],result)}}
  case "roots":{const p=JSON.parse(a[0]),result=ame.isolateRealRoots(p);return {...result,verification:ame.verifyRealRoots(p,result)}}
  case "real-inequality":{const normal=ame.rationalExpression(a[0],a[2]),result=ame.solveRealInequality(...a);return {...result,normal,verification:ame.verifyRealInequality(a[0],a[1],a[2],normal,result)}}

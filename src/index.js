@@ -20,3 +20,4 @@ export {runDiscoveryCampaign,verifyDiscoveryCampaign,findEquivalencePath,verifyE
 export {verifyRealRoots,verifyRealInequality} from "./real-checker.js";
 export {verifyElementaryCalculus} from "./elementary-checker.js";
 export {verifyMultivariateRational} from "./multivariate-checker.js";
+export {verifyCompleteFactorization,verifyCompleteMultivariateFactorization} from "./factor-checker.js";
