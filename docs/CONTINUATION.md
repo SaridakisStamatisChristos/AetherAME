@@ -2,4 +2,6 @@
 
 Branch: feature/campaign-a-kernel
 
-A1–A3 implemented and prior push CI succeeded (run 49406172231). A4 independent checker implemented and 276 native fixture assertions passed. A5 public module entry point and cross-platform CI configured. Final A qualification pending execution of complete matrix; do not mark as qualified until actual CI evidence. If green, record run IDs and start Campaign B: factorization and exact linear systems. No merge without approval.
+Campaign A qualified 5/5: push run 49407127532 and PR run 49407140678 both succeeded. All four Windows/Ubuntu Node 22/24 jobs passed.
+
+Campaign B: B1–B4 bounded algebra modules implemented, B5 CLI/public exports and regression tests added. 266 native structured-API assertions passed; parser-integrated tests and full four-job CI qualification pending. Scope restrictions documented in docs/ALGEBRA.md. Next: verify current CI, independently validate row-operation and factor reconstruction certificates; then proceed to C1–C5 typed deduction and proof DAG. No merge without approval.

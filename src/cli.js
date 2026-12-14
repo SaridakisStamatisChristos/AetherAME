@@ -1,3 +1,3 @@
-import { analyze } from "./kernel.js";
-const source = process.argv.slice(2).join(" ");
-try { if (!source) throw new Error('Usage: npm run ame -- "expression = expression"'); console.log(JSON.stringify(analyze(source), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
+import {analyze,factorPolynomial,solveLinear,rationalExpression,inequality} from "./index.js";
+const args=process.argv.slice(2);
+try {if(!args.length)throw Error('Usage: npm run ame -- "expression = expression" | factor JSON | linear MATRIX RHS | rational EXPRESSION [VARIABLE] | inequality EXPRESSION RELATION [VARIABLE]');let value;switch(args[0]){case "factor":value=factorPolynomial(JSON.parse(args[1]));break;case "linear":value=solveLinear(JSON.parse(args[1]),JSON.parse(args[2]));break;case "rational":value=rationalExpression(args[1],args[2]);break;case "inequality":value=inequality(args[1],args[2],args[3]);break;default:value=analyze(args.join(" "))}console.log(JSON.stringify(value,null,2))}catch(e){console.error(e.message);process.exitCode=1}
