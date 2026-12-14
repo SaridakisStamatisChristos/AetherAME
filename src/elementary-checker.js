@@ -32,10 +32,21 @@ function elementaryVerifier(make,inspect){
    // Algebraic equality is checked by Campaign A's independent kernel.
    const Q=n=>({n:String(n),d:"1"}),wrap=s=>"("+s+")";
    function capPair(p){if(p.n.length+p.d.length>3500)throw new k.BudgetError("symbolic verification expression budget");return p}
-   const plus=(a,b)=>capPair({n:wrap(a.n)+"*"+wrap(b.d)+"+"+wrap(b.n)+"*"+wrap(a.d),d:wrap(a.d)+"*"+wrap(b.d)});
-   const times=(a,b)=>capPair({n:wrap(a.n)+"*"+wrap(b.n),d:wrap(a.d)+"*"+wrap(b.d)});
-   const inv=a=>({n:a.d,d:a.n}),neg=a=>({n:"-("+a.n+")",d:a.d});
-   function power(a,n){if(n<0)return power(inv(a),-n);if(n===0)return Q(1);return capPair({n:wrap(a.n)+"^"+n,d:wrap(a.d)+"^"+n})}
+   const zero=a=>a.n==="0",one=a=>a.n===a.d;
+   const product=(a,b)=>a==="0"||b==="0"?"0":a==="1"?b:b==="1"?a:wrap(a)+"*"+wrap(b);
+   const sum=(a,b)=>a==="0"?b:b==="0"?a:wrap(a)+"+"+wrap(b);
+   function plus(a,b){if(zero(a))return b;if(zero(b))return a;
+    if(a.d===b.d)return capPair({n:sum(a.n,b.n),d:a.d});
+    return capPair({n:sum(product(a.n,b.d),product(b.n,a.d)),d:product(a.d,b.d)});
+   }
+   function times(a,b){if(zero(a)||zero(b))return Q(0);if(one(a))return b;if(one(b))return a;
+    return capPair({n:product(a.n,b.n),d:product(a.d,b.d)});
+   }
+   const inv=a=>({n:a.d,d:a.n}),neg=a=>zero(a)?a:{n:"-("+a.n+")",d:a.d};
+   function power(a,n){if(n<0)return power(inv(a),-n);if(n===0)return Q(1);if(n===1)return a;
+    if(zero(a))return Q(0);if(one(a))return Q(1);
+    const p=s=>s==="1"?"1":wrap(s)+"^"+n;return capPair({n:p(a.n),d:p(a.d)})
+   }
    const atom=t=>({n:symbol(t),d:"1"});
    function dual(t){
     if(++work>50000)throw new k.BudgetError("symbolic verification work");
