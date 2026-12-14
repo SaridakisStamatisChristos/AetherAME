@@ -1,0 +1,13 @@
+# Campaign C: typed axiomatic deduction
+
+C1: JSON tagged proposition AST: ["atom","p"], ["eq","x+x=2*x"], ["true"], ["false"], ["not",P], ["and",P,Q], ["or",P,Q], ["imp",P,Q]. Premises are supplied externally; no proof can invent assumptions. Polynomial propositions denote universal identities in the Campaign A ring domain. No quantifier calculus yet.
+
+C2: classical rules: assumption, true, conjunction introduction/elimination, disjunction introduction, modus ponens, contradiction, explosion, double-negation elimination, polynomial identity, and exhaustive cases. The last rule closes each Boolean valuation by a true goal or a false already-derived premise. Polynomial identities require a certificate accepted by the independent Campaign A checker.
+
+C3: proof DAG nodes list only earlier parent indices. The root must be the final node and match the externally specified goal. Forward search performs bounded closure and selected introduction rules; if needed it emits explicit truth-table case certificates. Every returned PROVED result must pass the independent verifier. The prover computes Boolean columns; the verifier evaluates each case pointwise. Countermodels for pure propositional logic are concrete. Polynomial propositions are treated as opaque atoms by propositional search, so countermodels involving them are labeled ABSTRACT_COUNTERMODEL and may not correspond to mathematical models.
+
+C4: checker independently verifies rule structure, assumption membership, parent order, conclusion, exact mathematical certificates, complete case coverage and case selectors. INVALID means malformed or logically invalid proof; INCONCLUSIVE includes resource exhaustion. No external proof assistant or mechanically proven implementation is claimed. Soundness follows by induction over topologically sorted proof nodes: each rule preserves truth under premises; exhaustive cases cover every Boolean assignment and polynomial axioms hold by the exact independent kernel. Completeness of the exhaustive fallback holds for the bounded pure propositional domain when work budgets are not exhausted.
+
+C5: direct tests cover deductive rules, proof mutation, unauthorized assumptions, cycles, missing case rows, false goals, atom limits and exhaustive two-atom implication oracle; 174 assertions executed in native JS. The polynomial bridge is integration-tested in CI. Limits: 10 distinct atoms for exhaustive cases (1024 rows), 64 assumptions, 2048 nodes, 256 AST nodes per formula, depth 32, bounded evaluation work. Larger problems may be inconclusive. No first-order proof search, arbitrary mathematical axioms or external solver dependency.
+
+Example: npm run ame -- prove '[["atom","p"],["imp",["atom","p"],["atom","q"]]]' '["atom","q"]'
