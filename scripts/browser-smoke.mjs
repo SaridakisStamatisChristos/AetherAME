@@ -54,7 +54,7 @@ try{
   return r.result.value;
  }
  const status=()=>evaluate("document.querySelector('#status')?.textContent");
- const ready=()=>until(()=>evaluate("document.querySelector('#run')?.disabled===false"),"workstation ready");
+ const ready=()=>until(()=>evaluate("document.documentElement.dataset.ameReady==='true' && document.querySelectorAll('#modes button').length===11 && document.querySelector('#run')?.disabled===false"),"workstation ready");
  const click=id=>evaluate("document.getElementById("+JSON.stringify(id)+").click()");
  async function run(mode,args){
   await ready();
@@ -73,7 +73,7 @@ try{
  r=await run("claim");assert.equal(r.status,"PROVED");
  assert.match(await evaluate("document.getElementById('graph-summary').textContent"),/1 proved/);
  const saved=JSON.parse(await evaluate("localStorage.getItem('aetherame-workstation-v1')"));assert.equal(saved.graph.records.length,1);
- await c("Page.reload");await ready();assert.match(await evaluate("document.getElementById('graph-summary').textContent"),/1 proved/);
+ const previousOrigin=await evaluate("performance.timeOrigin");await c("Page.reload");await until(async()=>(await evaluate("performance.timeOrigin"))!==previousOrigin,"new page after reload");await ready();assert.match(await evaluate("document.getElementById('graph-summary').textContent"),/1 proved/);
  // Cancellation restores the last successful persisted session.
  await evaluate("document.querySelector('[data-mode=discover]').click(); document.getElementById('run').click(); document.getElementById('cancel').click()");
  await ready();assert.match(await evaluate("document.getElementById('graph-summary').textContent"),/1 proved/);

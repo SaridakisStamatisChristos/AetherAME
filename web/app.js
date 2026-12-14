@@ -10,14 +10,14 @@ function start(){
  worker=new Worker("/web/worker.js",{type:"module"});
  worker.onmessage=({data})=>{
   if(!active||data.id!==active.id)return;
-  const op=active.action;clearTimeout(active.timer);active=null;ready=true;busy(false);
+  const op=active.action;clearTimeout(active.timer);active=null;ready=true;busy(false);document.documentElement.dataset.ameReady="true";
   if(!data.ok){notice("Rejected: "+data.error);return}
   session=data.session;notice(op==="run"?"Execution complete. Inspect the exact evidence.":"Session updated.");
   if(op==="run"){last=data.result;$("result").textContent=exportText(last);$("export-result").disabled=false;renderVisual(last)}
   if(op==="clear"){last=null;$("result").textContent="No result yet.";$("export-result").disabled=true;$("visual").replaceChildren()}
   renderSession();save();
  };
- worker.onerror=()=>{if(active)clearTimeout(active.timer);active=null;ready=false;busy(false);notice("Worker failed. Reload the page or cancel/restart.");$("cancel").disabled=false};
+ worker.onerror=()=>{if(active)clearTimeout(active.timer);active=null;ready=false;delete document.documentElement.dataset.ameReady;busy(false);notice("Worker failed. Reload the page or cancel/restart.");$("cancel").disabled=false};
 }
 function submit(action,extra={}){
  if(active)return;const id=++sequence;
@@ -25,7 +25,7 @@ function submit(action,extra={}){
  busy(true);notice("Working locally…");worker.postMessage({id,action,...extra});
 }
 function restart(message){
- if(active)clearTimeout(active.timer);active=null;worker?.terminate();ready=false;start();submit("restore",{session});notice(message);
+ if(active)clearTimeout(active.timer);active=null;worker?.terminate();ready=false;delete document.documentElement.dataset.ameReady;start();submit("restore",{session});notice(message);
 }
 function select(name,args){
  if(!Object.hasOwn(modes,name))return;mode=name;$("mode-title").textContent=modes[name].label;
@@ -69,5 +69,5 @@ $("export-graph").addEventListener("click",()=>download("aetherame-graph.json",s
 $("export-result").addEventListener("click",()=>{if(last!==null)download("aetherame-result.json",last)});
 $("clear").addEventListener("click",()=>{if(confirm("Clear this local session and graph?"))submit("clear")});
 $("import-file").addEventListener("change",async e=>{const f=e.target.files[0];try{if(!f)return;if(f.size>16*1024*1024)throw Error("Import size limit");const data=importText(await f.text());if(data.schema==="ame-discovery-graph-v1")submit("graph",{graph:data});else submit("restore",{session:data})}catch(err){notice("Import rejected: "+err.message)}finally{e.target.value=""}});
-select(mode);start();let saved;try{const raw=localStorage.getItem(STORAGE);if(raw)saved=importText(raw)}catch(e){notice("Saved session could not be read: "+e.message)}
+select(mode);busy(false);start();let saved;try{const raw=localStorage.getItem(STORAGE);if(raw)saved=importText(raw)}catch(e){notice("Saved session could not be read: "+e.message)}
 submit("restore",{session:saved||session});
