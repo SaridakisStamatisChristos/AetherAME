@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⌘ Axiomatic Mathematical Engine ⌘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e6ed;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .engine-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #4a9eff; }
+            to { text-shadow: 0 0 30px #4a9eff, 0 0 40px #4a9eff; }
+        }
+
+        .core-engine {
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #4a9eff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(74, 158, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .engine-visual {
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.2;
+            text-align: center;
+            color: #4a9eff;
+            margin-bottom: 20px;
+            white-space: pre;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .invocation-panel {
+            background: rgba(20, 0, 40, 0.8);
+            border: 2px solid #ff6b6b;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 25px rgba(255, 107, 107, 0.2);
+        }
+
+        .invocation-syntax {
+            text-align: center;
+            font-size: 16px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .expression-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #4a9eff;
+            border-radius: 8px;
+            padding: 12px 15px;
+            color: #e0e6ed;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .expression-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .invoke-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4a9eff);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .invoke-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .reasoning-display {
+            background: rgba(0, 40, 20, 0.8);
+            border: 2px solid #50fa7b;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 25px rgba(80, 250, 123, 0.2);
+            min-height: 200px;
+        }
+
+        .reasoning-step {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #50fa7b;
+            border-radius: 5px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+
+        .step-type {
+            color: #50fa7b;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .step-content {
+            color: #e0e6ed;
+            font-size: 14px;
+        }
+
+        .transmutation-panel {
+            background: rgba(40, 0, 40, 0.8);
+            border: 2px solid #bd93f9;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 25px rgba(189, 147, 249, 0.2);
+        }
+
+        .transmutation-visual {
+            text-align: center;
+            font-size: 16px;
+            color: #bd93f9;
+            margin-bottom: 20px;
+            white-space: pre;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .modal-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #bd93f9;
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .modal-card:hover {
+            transform: scale(1.02);
+        }
+
+        .modal-title {
+            color: #bd93f9;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .modal-content {
+            color: #e0e6ed;
+            font-size: 13px;
+        }
+
+        .examples-panel {
+            background: rgba(40, 40, 0, 0.8);
+            border: 2px solid #f1fa8c;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 0 25px rgba(241, 250, 140, 0.2);
+        }
+
+        .examples-title {
+            color: #f1fa8c;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .example-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .example-item:hover {
+            background: rgba(241, 250, 140, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="engine-header">
+            <h1>⌘ Axiomatic Mathematical Engine ⌘</h1>
+            <p>A Self-Consistent Lattice for Mathematical Reasoning</p>
+        </div>
+
+        <div class="core-engine">
+            <div class="engine-visual">╔════════════╗
+║  ⌘⊕⊗⊕⌘  ║
+║ ∴➰∷➰∴ ║
+║   ║∑⚘∑║   ║
+║ ∴➰∷➰∴ ║
+║  ⌘⊕⊗⊕⌘  ║
+╚════════════╝</div>
+            <p style="text-align: center; color: #4a9eff; font-style: italic;">
+                Axiom anchors (⌘) → Inference loops (∴➰∷➰∴) → Summation-flower (∑⚘∑)
+            </p>
+        </div>
+
+        <div class="invocation-panel">
+            <div class="invocation-syntax">⌘︽⟮φλ✦⟯︾⌘</div>
+            <div class="input-area">
+                <input type="text" 
+                       class="expression-input" 
+                       id="expressionInput"
+                       placeholder="Enter mathematical expression or query..."
+                       value="x² + y² = r²">
+                <button class="invoke-btn" onclick="invokeEngine()">Invoke</button>
+            </div>
+        </div>
+
+        <div class="reasoning-display" id="reasoningDisplay">
+            <div style="color: #50fa7b; text-align: center; font-style: italic;">
+                Awaiting invocation... The engine sleeps until awakened by your query.
+            </div>
+        </div>
+
+        <div class="transmutation-panel">
+            <div class="transmutation-visual">     ◉
+  ※──┼──※
+ ⌖──┼──✷──⌖
+  ※──┼──※
+     ◉</div>
+            <div style="text-align: center; color: #bd93f9; margin-bottom: 20px;">
+                <strong>Axiomatic Transmutation Active</strong><br>
+                Cross-modal reasoning between algebraic (※), geometric (◉), and analytic (⌖) domains
+            </div>
+            <div class="modal-display" id="modalDisplay"></div>
+        </div>
+
+        <div class="examples-panel">
+            <div class="examples-title">Example Invocations</div>
+            <div class="example-item" onclick="setExample('x² + y² = r²')">
+                Circle equation → Geometric construction
+            </div>
+            <div class="example-item" onclick="setExample('∫ x dx = x²/2 + C')">
+                Integration → Area under curve
+            </div>
+            <div class="example-item" onclick="setExample('e^(iπ) + 1 = 0')">
+                Euler's identity → Complex plane visualization
+            </div>
+            <div class="example-item" onclick="setExample('∑(n=1 to ∞) 1/n²')">
+                Infinite series → Basel problem
+            </div>
+            <div class="example-item" onclick="setExample('ax² + bx + c = 0')">
+                Quadratic formula → Parabolic analysis
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class MathematicalEngine {
+            constructor() {
+                this.axioms = new Set();
+                this.theorems = new Map();
+                this.reasoningSteps = [];
+                this.modalInsights = {
+                    algebraic: [],
+                    geometric: [],
+                    analytic: []
+                };
+            }
+
+            parseExpression(expr) {
+                // Basic parsing of mathematical expressions
+                const patterns = {
+                    equation: /(.+)\s*=\s*(.+)/,
+                    integral: /∫\s*(.+)\s*d([a-z])/,
+                    sum: /∑\s*\(([^)]+)\)\s*(.+)/,
+                    polynomial: /([a-z])\^?(\d*)/g,
+                    circle: /(x|y)\^?2/g,
+                    complex: /e\^?\(([^)]+)\)/,
+                    euler: /e\^?\(i[π|pi]\)/
+                };
+
+                let type = 'expression';
+                let components = {};
+
+                if (patterns.equation.test(expr)) {
+                    type = 'equation';
+                    const match = expr.match(patterns.equation);
+                    components.left = match[1].trim();
+                    components.right = match[2].trim();
+                }
+
+                if (patterns.integral.test(expr)) {
+                    type = 'integral';
+                    const match = expr.match(patterns.integral);
+                    components.integrand = match[1].trim();
+                    components.variable = match[2];
+                }
+
+                if (patterns.sum.test(expr)) {
+                    type = 'series';
+                    const match = expr.match(patterns.sum);
+                    components.bounds = match[1];
+                    components.term = match[2];
+                }
+
+                return { type, components, original: expr };
+            }
+
+            addReasoningStep(type, content) {
+                this.reasoningSteps.push({ type, content, timestamp: Date.now() });
+            }
+
+            processInferenceLoop(parsed) {
+                this.addReasoningStep('axiom', `Starting with expression: ${parsed.original}`);
+                
+                // Deduction phase (∴)
+                this.deductionPhase(parsed);
+                
+                // Abstraction cycle (➰∷)
+                this.abstractionPhase(parsed);
+                
+                // Summation-flower accumulation (∑⚘∑)
+                this.accumulationPhase(parsed);
+
+                return this.reasoningSteps;
+            }
+
+            deductionPhase(parsed) {
+                switch (parsed.type) {
+                    case 'equation':
+                        if (parsed.original.includes('x²') && parsed.original.includes('y²')) {
+                            this.addReasoningStep('deduction', 'Recognized Pythagorean form: x² + y² pattern');
+                            this.addReasoningStep('deduction', 'This suggests circular or distance relationships');
+                            this.modalInsights.algebraic.push('Quadratic terms in two variables');
+                            this.modalInsights.geometric.push('Circle equation in standard form');
+                        }
+                        break;
+                    
+                    case 'integral':
+                        this.addReasoningStep('deduction', `Integral of ${parsed.components.integrand} with respect to ${parsed.components.variable}`);
+                        this.addReasoningStep('deduction', 'Applying fundamental theorem of calculus');
+                        this.modalInsights.analytic.push('Area under curve interpretation');
+                        break;
+                    
+                    case 'series':
+                        this.addReasoningStep('deduction', `Infinite series with bounds: ${parsed.components.bounds}`);
+                        this.addReasoningStep('deduction', 'Convergence analysis required');
+                        this.modalInsights.analytic.push('Limit behavior investigation');
+                        break;
+                }
+            }
+
+            abstractionPhase(parsed) {
+                this.addReasoningStep('abstraction', 'Entering abstraction cycle ➰∷');
+                
+                // Cross-modal transmutation
+                if (parsed.original.includes('e^(iπ)')) {
+                    this.addReasoningStep('abstraction', 'Euler\'s identity detected - bridging exponential, trigonometric, and complex domains');
+                    this.modalInsights.algebraic.push('Complex exponential representation');
+                    this.modalInsights.geometric.push('Unit circle on complex plane');
+                    this.modalInsights.analytic.push('Convergent series expansion');
+                }
+                
+                if (parsed.type === 'equation' && parsed.original.includes('x²') && parsed.original.includes('y²')) {
+                    this.addReasoningStep('abstraction', 'Transmuting algebraic form to geometric construction');
+                    this.modalInsights.geometric.push('Compass and straightedge construction possible');
+                    this.modalInsights.analytic.push('Parametric representation: x = r cos θ, y = r sin θ');
+                }
+            }
+
+            accumulationPhase(parsed) {
+                this.addReasoningStep('accumulation', 'Summation-flower ∑⚘∑ synthesizing insights');
+                
+                let synthesis = '';
+                const totalInsights = Object.values(this.modalInsights).flat().length;
+                
+                if (totalInsights > 0) {
+                    synthesis = `Generated ${totalInsights} cross-modal insights connecting `;
+                    synthesis += Object.keys(this.modalInsights)
+                        .filter(key => this.modalInsights[key].length > 0)
+                        .join(', ') + ' domains';
+                }
+                
+                this.addReasoningStep('synthesis', synthesis || 'Expression analyzed through deductive framework');
+                
+                // Generate final theorem or insight
+                if (parsed.original.includes('x² + y²')) {
+                    this.addReasoningStep('theorem', 'THEOREM: Expression represents locus of points equidistant from origin');
+                } else if (parsed.original.includes('e^(iπ)')) {
+                    this.addReasoningStep('theorem', 'THEOREM: Demonstrates fundamental unity of mathematical constants');
+                } else {
+                    this.addReasoningStep('theorem', 'Analysis complete - expression placed in axiomatic framework');
+                }
+            }
+
+            invoke(expression) {
+                // Reset state
+                this.reasoningSteps = [];
+                this.modalInsights = { algebraic: [], geometric: [], analytic: [] };
+                
+                // Parse and process
+                const parsed = this.parseExpression(expression);
+                return this.processInferenceLoop(parsed);
+            }
+        }
+
+        const engine = new MathematicalEngine();
+
+        function invokeEngine() {
+            const input = document.getElementById('expressionInput');
+            const expression = input.value.trim();
+            
+            if (!expression) return;
+
+            const reasoning = engine.invoke(expression);
+            displayReasoning(reasoning);
+            displayModalInsights(engine.modalInsights);
+        }
+
+        function displayReasoning(steps) {
+            const display = document.getElementById('reasoningDisplay');
+            display.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'reasoning-step';
+                    stepDiv.innerHTML = `
+                        <div class="step-type">${step.type}</div>
+                        <div class="step-content">${step.content}</div>
+                    `;
+                    display.appendChild(stepDiv);
+                }, index * 500);
+            });
+        }
+
+        function displayModalInsights(insights) {
+            const display = document.getElementById('modalDisplay');
+            display.innerHTML = '';
+            
+            Object.entries(insights).forEach(([modal, items]) => {
+                if (items.length > 0) {
+                    const card = document.createElement('div');
+                    card.className = 'modal-card';
+                    card.innerHTML = `
+                        <div class="modal-title">${modal.toUpperCase()} (${getModalSymbol(modal)})</div>
+                        <div class="modal-content">${items.join('<br>')}</div>
+                    `;
+                    display.appendChild(card);
+                }
+            });
+        }
+
+        function getModalSymbol(modal) {
+            const symbols = { algebraic: '※', geometric: '◉', analytic: '⌖' };
+            return symbols[modal] || '?';
+        }
+
+        function setExample(example) {
+            document.getElementById('expressionInput').value = example;
+        }
+
+        // Handle Enter key
+        document.getElementById('expressionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                invokeEngine();
+            }
+        });
+
+        // Initialize with welcome message
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const display = document.getElementById('reasoningDisplay');
+                display.innerHTML = `
+                    <div class="reasoning-step">
+                        <div class="step-type">welcome</div>
+                        <div class="step-content">The Axiomatic Engine awakens. Enter a mathematical expression to begin deductive reasoning through the inference loops.</div>
+                    </div>
+                `;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
