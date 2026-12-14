@@ -19,3 +19,4 @@ export {elementaryCalculus} from "./elementary-calculus.js";
 export {runDiscoveryCampaign,verifyDiscoveryCampaign,findEquivalencePath,verifyEquivalencePath} from "./discovery-campaign.js";
 export {verifyRealRoots,verifyRealInequality} from "./real-checker.js";
 export {verifyElementaryCalculus} from "./elementary-checker.js";
+export {verifyMultivariateRational} from "./multivariate-checker.js";

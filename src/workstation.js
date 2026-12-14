@@ -35,7 +35,7 @@ export function execute(request){
  case "independent":return ame.inspectPolynomial(a[0]);
  case "factor-full":return ame.factorOverQ(JSON.parse(a[0]));
  case "multifactor":{const result=ame.factorMultivariate(a[0]);return {...result,verification:ame.verifyMultivariateFactorization(a[0],result)}}
- case "multirational":return ame.rationalMultivariate(a[0]);
+ case "multirational":{const result=ame.rationalMultivariate(a[0]);return {...result,verification:ame.verifyMultivariateRational(a[0],result)}}
  case "roots":{const p=JSON.parse(a[0]),result=ame.isolateRealRoots(p);return {...result,verification:ame.verifyRealRoots(p,result)}}
  case "real-inequality":{const normal=ame.rationalExpression(a[0],a[2]),result=ame.solveRealInequality(...a);return {...result,normal,verification:ame.verifyRealInequality(a[0],a[1],a[2],normal,result)}}
  case "first-order":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),result=ame.proveFirstOrder(p,g);return result.status==="PROVED"?{...result,verification:ame.verifyFirstOrder(p,g,result.proof)}:result}

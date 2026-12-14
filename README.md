@@ -42,7 +42,7 @@ Scope: bounded exact rational polynomial mathematics, univariate algebra, classi
 
 The original prototype is preserved in [archive/](archive/README.md) as a historical artifact, not served by the workstation.
 
-**Version:** 1.0.0. **License:** [MIT](LICENSE). Release publication is gated on successful CI.
+**Version:** 1.1.0-rc.1 (gap-closure candidate; v1.0.0 remains the published baseline). **License:** [MIT](LICENSE). Release publication is gated on successful CI.
 
 ## Gap-closure branch extensions
 

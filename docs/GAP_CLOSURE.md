@@ -50,3 +50,7 @@ A: parser/verification robustness, explicit resource semantics. B: full rational
 
 ## Qualification repair
 Run 49422976715 found an INCONCLUSIVE result for the valid logabs primitive because unsimplified symbolic dual expressions exhausted the independent polynomial parser. Verification now eliminates algebraic zero/one terms and shares equal denominators before forming the identity; acceptance still requires the independent exact kernel. No tests removed.
+
+## Additional verification and portability
+- Independent multivariate quotient/domain checker reconstructs polynomial numerators and divisor obligations via the independent parser/evaluator, compares canonical domain sets, and checks exact cross multiplication. Its scope is representation/domain, not irreducibility or proof of minimal degree. Conservative expression limits remain.
+- Firefox and WebKit CI smoke jobs added with pinned Playwright 1.51.1 (CI-only dependency; no runtime package changes). All 22 modes, browser-worker execution, real multi-tab conflict, reload, forged import and mobile layout tested. Release candidate version 1.1.0-rc.1; v1.0.0 remains preserved. Cross-browser qualification is pending observed results.
