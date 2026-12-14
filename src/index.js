@@ -7,3 +7,5 @@ export {transmuteGeometry,calculus,definiteIntegral,verifyTransformation,Transfo
 export {generateExpressions,nominateConjectures,assessConjecture,createKnowledgeGraph,restoreKnowledgeGraph,runDiscovery,verifyExperiment,DiscoveryError} from "./discovery.js";
 export {verifyLinear,verifyFactorization,verifyDivision,verifyGcd} from "./algebra-checker.js";
 export {isolateRealRoots,solveRealInequality} from "./real-algebra.js";
+export {factorOverQ} from "./factor-complete.js";
+export {verifyRational} from "./rational-checker.js";

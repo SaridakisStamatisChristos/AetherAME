@@ -21,7 +21,7 @@ function realAlgebra(make){
  roots.sort((a,b)=>cmp(a.lo,b.lo));
  return {poly:sf,roots,count,sequence,variation};
  }
- function roots(coefficients){const k=make(),r=isolate(k,k.poly(coefficients));return {schema:"ame-real-roots-v1",polynomial:k.out(r.poly),roots:r.roots.map(({lo,hi},index)=>({index,lower:k.fmt(lo),upper:k.fmt(hi)}))}}
+ function roots(coefficients){const k=make(),p=k.poly(coefficients);if(!p.length)return {schema:"ame-real-roots-v1",status:"ALL_REAL",polynomial:[],roots:[]};const r=isolate(k,p);return {schema:"ame-real-roots-v1",polynomial:k.out(r.poly),roots:r.roots.map(({lo,hi},index)=>({index,lower:k.fmt(lo),upper:k.fmt(hi)}))}}
  function signChart(normal,relation){
  const k=make(),{need,poly,O,Z,cmp,sign,add,sub,div,mul,pMul,pGcd,squarefree,value,fmt,out}=k;
  need(["<","<=",">",">=","=","!="].includes(relation),"invalid relation");

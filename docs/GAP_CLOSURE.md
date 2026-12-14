@@ -9,3 +9,8 @@ Baseline v1.0.0: 804cb1349d300006446bc1229c1bc16e0261d0d1; post-merge run 494204
 
 ## Outstanding ledger
 A: parser/verification robustness, explicit resource semantics. B: full rational-function independent checker, factorization beyond rational roots, integration of real sign charts and verification. C: quantified calculus, sound proof search. D: general conics and independent calculus/geometry certificates, broader analytic forms. E: discovery complexity and persistence locking/provenance. F: integrate new features, session concurrency and wider browser qualification. Each remains open until implementation and evidence; no blanket claim that all gaps are closed.
+
+## B extension
+- Independent rational function arithmetic with cross-multiplication, reduced denominator/GCD and square-free domain obligation comparison. Shares syntax parser but not rational normalization code; conservative limits may be inconclusive.
+- Kronecker factor search over Q: primitive integer lift, signed divisor samples, exact interpolation, exact division, recursive decomposition. COMPLETE only after all lower-degree candidate factors are exhausted or linear factors found; PARTIAL preserves unresolved factors. Bounded by sample-value/divisor/work/candidate limits. General multivariate factorization still open.
+- Zero polynomial real-root API explicitly reports ALL_REAL.
