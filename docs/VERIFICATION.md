@@ -1,0 +1,7 @@
+# Independent certificate verification
+
+A4 introduces src/checker.js. It does not import the producer. It uses a character scanner, precedence climbing, rational records, expanded monomial-name strings and repeated multiplication rather than the producer's regex tokenizer, recursive-descent grammar, rational tuples, exponent-pair keys and repeated squaring. It recomputes canonical coefficients exactly and compares all certificate fields. Nonzero polynomial evidence is sufficient to refute a universal identity; optional witnesses are checked by exact evaluation. Alternate valid witnesses within 0..64 are accepted. Null witnesses are permitted. JSON-compatible certificate objects are the supported input.
+
+VALID means the bounded independent checker accepts the supplied mathematical result; INVALID means a certificate mismatch or rejected grammar; INCONCLUSIVE means checker resource exhaustion or unexpected internal error. Independent work limits and evaluation order may reject or exhaust inputs that the producer handles. This is intentionally conservative and is not an external proof assistant or a formally verified checker.
+
+Evidence: 276 independent fixture assertions executed directly before commit; the previous A1–A3 GitHub push run 49406172231 succeeded. CI now runs the unchanged producer suite, fixtures, 800 seeded differential cases and 600 seeded parser mutations on Node 22/24 and Ubuntu/Windows. CI qualification of this revision remains pending until actual run results are observed.
