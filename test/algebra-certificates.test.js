@@ -16,7 +16,7 @@ test("factorization and polynomial division reconstruct via both Campaign A engi
  for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){
   const p=[String(2*a*b),String(-2*a-2*b),"2"];reconstruct(p);
   const divisor=[String(-a),"1"],d=polynomialDivide(p,divisor);
-  identity(polynomial(p)+"=("+polynomial(divisor)+")*("+polynomial(d.quotient)+")+"("+polynomial(d.remainder)+")");
+  identity(polynomial(p)+"=("+polynomial(divisor)+")*("+polynomial(d.quotient)+")+("+polynomial(d.remainder)+")");
   assert.deepEqual(d.remainder,[]);
   const g=polynomialGcd(p,divisor);assert.deepEqual(g,divisor);
  }
