@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {isolateRealRoots,solveRealInequality} from "../src/real-algebra.js";
+import {verifyRealRoots,verifyRealInequality} from "../src/real-checker.js";
+import {rationalExpression} from "../src/algebra.js";
+import {elementaryCalculus} from "../src/elementary-calculus.js";
+import {verifyElementaryCalculus} from "../src/elementary-checker.js";
+test("independent root and sign-cell certification",()=>{for(const p of [[],["1"],["-2","0","1"],["0","-1","0","1"],["4","0","-4","0","1"]])assert.equal(verifyRealRoots(p,isolateRealRoots(p)).status,"VALID",JSON.stringify(p));for(const s of ["x^2-2","1/(x^2-2)","(x^2-2)/(x^2-2)","x^5-x-1","0","1/(x-x)"]){for(const rel of ["<",">=","="]){const n=rationalExpression(s),r=solveRealInequality(s,rel);assert.equal(verifyRealInequality(s,rel,"x",n,r).status,"VALID",s+" "+rel)}}const s="x^2-2",n=rationalExpression(s),r=solveRealInequality(s,"<=");assert.equal(verifyRealInequality(s,"<=","x",n,{...r,points:[]}).status,"INVALID");assert.equal(verifyRealRoots(["-2","0","1"],{...isolateRealRoots(["-2","0","1"]),roots:[]}).status,"INVALID")});
+test("independent elementary derivative and primitive checks",()=>{const x=["var","x"],q=s=>["q",s];for(const [e,op] of [[["sin",x],"derivative"],[["cos",x],"integral"],[["exp",["mul",q("3"),x]],"integral"],[["pow",x,-1],"integral"],[["atan",x],"derivative"],[["logabs",x],"integral"],[["mul",q("0"),["logabs",x]],"derivative"]]){const r=elementaryCalculus(e,"x",op);assert.equal(verifyElementaryCalculus(e,"x",op,r).status,"VALID",JSON.stringify([e,op,r]))}const e=["sin",x],r=elementaryCalculus(e);assert.equal(verifyElementaryCalculus(e,"x","derivative",{...r,result:q("1")}).status,"INVALID");const l=["logabs",x],d=elementaryCalculus(l);assert.equal(verifyElementaryCalculus(l,"x","derivative",{...d,nonzero:[]}).status,"INVALID")});
