@@ -23,3 +23,5 @@ export {verifyMultivariateRational} from "./multivariate-checker.js";
 export {verifyCompleteFactorization,verifyCompleteMultivariateFactorization} from "./factor-checker.js";
 export {findFiniteCountermodel,verifyFiniteCountermodel} from "./finite-model.js";
 export {reasonFirstOrder} from "./first-order-portfolio.js";
+export {assessRationalIdentity,verifyRationalIdentity,discoverRational,verifyRationalDiscovery} from "./rational-discovery.js";
+export {assessCircleIdentity,verifyCircleIdentity,discoverCircle,verifyCircleDiscovery} from "./circle-discovery.js";
