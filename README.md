@@ -43,3 +43,7 @@ Scope: bounded exact rational polynomial mathematics, univariate algebra, classi
 The original prototype is preserved in [archive/](archive/README.md) as a historical artifact, not served by the workstation.
 
 **Version:** 1.0.0. **License:** [MIT](LICENSE). Release publication is gated on successful CI.
+
+## Gap-closure branch extensions
+
+See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 22 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.

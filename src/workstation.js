@@ -11,7 +11,18 @@ export const modes=Object.freeze({
  calculus:{label:"Calculus",example:["x^3+2*x","x","derivative"],fields:["Expression","Variable","derivative or integral"]},
  integral:{label:"Definite integral",example:["x^2","0","3","x"],fields:["Expression","Lower","Upper","Variable"]},
  discover:{label:"Discovery experiment",example:['{"seed":42,"expressions":96,"pairs":40}'],fields:["Configuration JSON"]},
- claim:{label:"Investigate conjecture",example:["(x+y)^2","x^2+2*x*y+y^2"],fields:["Left expression","Right expression"]}
+ claim:{label:"Investigate conjecture",example:["(x+y)^2","x^2+2*x*y+y^2"],fields:["Left expression","Right expression"]},
+"independent":{"label":"Independent polynomial inspection","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Expression or equality"]},
+"factor-full":{"label":"Full bounded univariate factorization","example":["[\"2\",\"0\",\"3\",\"0\",\"1\"]"],"fields":["Coefficients JSON"]},
+"multifactor":{"label":"Multivariate factorization","example":["x^2-y^2"],"fields":["Polynomial expression"]},
+"multirational":{"label":"Multivariate rational function","example":["(x^2-y^2)/(x-y)"],"fields":["Expression"]},
+"roots":{"label":"Real algebraic roots","example":["[\"-2\",\"0\",\"1\"]"],"fields":["Coefficients JSON"]},
+"real-inequality":{"label":"Real algebraic inequalities","example":["x^2-2","<=","x"],"fields":["Expression against zero","Relation","Variable"]},
+"first-order":{"label":"Quantified first-order proof","example":["[[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"pred\",\"P\",[\"const\",\"a\"]]"],"fields":["Premises JSON","Goal JSON"]},
+"conic":{"label":"General conic transmutation","example":["x^2+x*y+y^2=2","x","y"],"fields":["Quadratic equation","Horizontal variable","Vertical variable"]},
+"rational-integral":{"label":"Exact rational integration","example":["1/(x^2-2)^2","x"],"fields":["Rational expression","Variable"]},
+"elementary":{"label":"Elementary-function calculus","example":["[\"sin\",[\"mul\",[\"q\",\"2\"],[\"var\",\"x\"]]]","x","derivative"],"fields":["Analytic AST JSON","Variable","Operation"]},
+"campaign":{"label":"Multi-seed discovery campaign","example":["[{\"seed\":42,\"expressions\":48,\"pairs\":16},{\"seed\":7,\"expressions\":48,\"pairs\":16}]"],"fields":["Configurations JSON"]}
 });
 export function validateRequest(request){
  if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
@@ -21,6 +32,17 @@ export function execute(request){
  const {mode,args:a}=validateRequest(request);
  switch(mode){
  case "identity":{const certificate=ame.analyze(a[0]);return {certificate,verification:ame.check(a[0],certificate)}}
+ case "independent":return ame.inspectPolynomial(a[0]);
+ case "factor-full":return ame.factorOverQ(JSON.parse(a[0]));
+ case "multifactor":{const result=ame.factorMultivariate(a[0]);return {...result,verification:ame.verifyMultivariateFactorization(a[0],result)}}
+ case "multirational":return ame.rationalMultivariate(a[0]);
+ case "roots":{const p=JSON.parse(a[0]),result=ame.isolateRealRoots(p);return {...result,verification:ame.verifyRealRoots(p,result)}}
+ case "real-inequality":{const normal=ame.rationalExpression(a[0],a[2]),result=ame.solveRealInequality(...a);return {...result,normal,verification:ame.verifyRealInequality(a[0],a[1],a[2],normal,result)}}
+ case "first-order":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),result=ame.proveFirstOrder(p,g);return result.status==="PROVED"?{...result,verification:ame.verifyFirstOrder(p,g,result.proof)}:result}
+ case "conic":{const result=ame.classifyConic(...a);return {...result,verification:ame.verifyConic(a[0],result)}}
+ case "rational-integral":{const result=ame.integrateRational(...a);return {...result,verification:ame.verifyRationalIntegral(a[0],result)}}
+ case "elementary":{const e=JSON.parse(a[0]),result=ame.elementaryCalculus(e,a[1],a[2]);return result.status==="TRANSFORMED"?{...result,verification:ame.verifyElementaryCalculus(e,a[1],a[2],result)}:result}
+ case "campaign":return ame.runDiscoveryCampaign(JSON.parse(a[0]));
  case "factor":return ame.factorPolynomial(JSON.parse(a[0]));
  case "linear":return ame.solveLinear(JSON.parse(a[0]),JSON.parse(a[1]));
  case "rational":return ame.rationalExpression(...a);
@@ -44,10 +66,10 @@ export function validateSession(session){
 }
 export function appendRequest(session,request,result){
  const r=validateRequest(request);
- const graph=ame.restoreKnowledgeGraph(session.graph);
- const records=r.mode==="discover"?result.graph.records:r.mode==="claim"?[result]:[];
- for(const item of records)graph.add(item.left,item.right,item.origin);
- return {schema:"ame-workstation-v1",history:[r,...session.history].slice(0,MAX_HISTORY),graph:graph.snapshot()};
+ const records=["discover","campaign"].includes(r.mode)?result.graph.records:r.mode==="claim"?[result]:[];
+ let snapshot=session.graph;if(records.length){const graph=ame.restoreKnowledgeGraph(session.graph);for(const item of records)graph.add(item.left,item.right,item.origin);snapshot=graph.snapshot()}
+ const next={schema:"ame-workstation-v1",history:[r,...session.history].slice(0,MAX_HISTORY),graph:snapshot};
+ if(JSON.stringify(next).length>MAX_GRAPH)throw Error("Session size limit");return next;
 }
 export function importGraph(session,graph){
  const verified=ame.restoreKnowledgeGraph(graph);
@@ -94,6 +116,28 @@ export function geometryPreview(model,coordinates=["x","y"]){
 }
 export function proofPreview(proof){
  if(!proof||!Array.isArray(proof.nodes)||proof.nodes.length>2048)return null;
- const depth=[];const nodes=proof.nodes.map((n,i)=>{if(!Array.isArray(n.parents)||n.parents.some(p=>!Number.isInteger(p)||p<0||p>=i))throw Error("Invalid proof graph");depth[i]=n.parents.length?1+Math.max(...n.parents.map(p=>depth[p])):0;return {id:i,rule:n.rule,formula:n.formula,depth:depth[i],parents:n.parents}});
+ const depth=[];const nodes=proof.nodes.map((n,i)=>{if(!Array.isArray(n.parents)||n.parents.some(p=>!Number.isInteger(p)||p<0||p>=i))throw Error("Invalid proof graph");depth[i]=n.parents.length?1+Math.max(...n.parents.map(p=>depth[p])):0;return {id:i,rule:n.rule,formula:n.formula??n.goal,depth:depth[i],parents:n.parents}});
  return {nodes,edges:nodes.flatMap(n=>n.parents.map(p=>[p,n.id]))};
+}
+
+export function conicPreview(record){
+ if(record?.schema!=="ame-conic-v1"||!record.parameterization)return null;
+ const m=record.parameterization,origin=record.affine.origin.map(number),basis=record.affine.basis.map(row=>row.map(number)),radicand=number(m.radicand);
+ if(![...origin,...basis.flat(),radicand].every(Number.isFinite)||radicand<0)return null;
+ const evalPoly=(p,t)=>p.reduceRight((s,c)=>s*t+number(c),0);
+ const segments=[];for(const sign of m.radicalSigns){
+  let segment=[],previousDen=null;
+  function flush(){if(segment.length)segments.push(segment);segment=[]}
+  for(let i=0;i<=320;i++){const t=(i-160)/16,den=evalPoly(m.denominator,t);
+   if(!Number.isFinite(den)||Math.abs(den)<1e-8){flush();previousDen=null;continue}
+   if(previousDen!==null&&Math.sign(previousDen)!==Math.sign(den))flush();previousDen=den;
+   const uv=["u","v"].map(v=>(evalPoly(m.canonicalNumerators[v][0],t)+sign*Math.sqrt(radicand)*evalPoly(m.canonicalNumerators[v][1],t))/den);
+   if(uv.some(x=>!Number.isFinite(x)||Math.abs(x)>30)){flush();continue}
+   const point=origin.map((v,i)=>v+basis[i][0]*uv[0]+basis[i][1]*uv[1]);if(point.some(x=>!Number.isFinite(x)||Math.abs(x)>1e8)){flush();continue}
+   segment.push(point)
+  }flush();
+ }
+ const points=segments.flat();if(!points.length)return null;
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys),margin=Math.max(.5,(hiX-loX)*.05,(hiY-loY)*.05);
+ return {kind:record.kind,points,segments,bounds:[loX-margin,hiX+margin,loY-margin,hiY+margin]};
 }
