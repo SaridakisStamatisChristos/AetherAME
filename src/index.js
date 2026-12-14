@@ -14,3 +14,5 @@ export {verifyFirstOrder} from "./first-order-checker.js";
 export {classifyConic,verifyConic} from "./conics.js";
 export {verifyCalculus} from "./calculus-checker.js";
 export {factorMultivariate,verifyMultivariateFactorization,rationalMultivariate} from "./multivariate.js";
+export {integrateRational,verifyRationalIntegral} from "./rational-integral.js";
+export {elementaryCalculus} from "./elementary-calculus.js";
