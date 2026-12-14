@@ -30,7 +30,15 @@ function firstOrderCore(){
  function constants(fs){const s=new Set();function visit(x){if(!Array.isArray(x))return;if(x[0]==="const")s.add(x[1]);for(const a of x)if(Array.isArray(a))visit(a)}fs.forEach(visit);return s}
  function candidates(fs){
   const found=new Map();function visit(x){if(!Array.isArray(x))return;if(x[0]==="const"||x[0]==="fn"){try{closedTerm(x);found.set(key(x),x)}catch(e){if(!(e instanceof Invalid))throw e}}for(const a of x)if(Array.isArray(a))visit(a)}
-  fs.forEach(visit);const a=["const","w0"];if(!found.size)found.set(key(a),a);return [...found.values()].slice(0,24);
+  fs.forEach(visit);const a=["const","w0"];if(!found.size)found.set(key(a),a);
+  // Generate ground function terms from signatures present in quantified formulas.
+  const sig=new Map();function scan(x){if(!Array.isArray(x))return;if(x[0]==="fn")sig.set(key([x[1],x.length-2]),[x[1],x.length-2]);for(const y of x)if(Array.isArray(y))scan(y)}fs.forEach(scan);
+  const base=[...found.values()].slice(0,8);
+  for(const [name,arity] of sig.values()){if(arity>3)continue;
+   function generate(args){if(found.size>=24)return;if(args.length===arity){const t=["fn",name,...args];found.set(key(t),t);return}for(const t of base){generate([...args,t]);if(found.size>=24)break}}
+   generate([]);
+  }
+  return [...found.values()].slice(0,24);
  }
  function replaceClosed(f,from,to){
   closedTerm(from);closedTerm(to);

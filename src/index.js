@@ -21,3 +21,5 @@ export {verifyRealRoots,verifyRealInequality} from "./real-checker.js";
 export {verifyElementaryCalculus} from "./elementary-checker.js";
 export {verifyMultivariateRational} from "./multivariate-checker.js";
 export {verifyCompleteFactorization,verifyCompleteMultivariateFactorization} from "./factor-checker.js";
+export {findFiniteCountermodel,verifyFiniteCountermodel} from "./finite-model.js";
+export {reasonFirstOrder} from "./first-order-portfolio.js";
