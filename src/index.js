@@ -11,3 +11,5 @@ export {factorOverQ} from "./factor-complete.js";
 export {verifyRational} from "./rational-checker.js";
 export {proveFirstOrder} from "./first-order.js";
 export {verifyFirstOrder} from "./first-order-checker.js";
+export {classifyConic,verifyConic} from "./conics.js";
+export {verifyCalculus} from "./calculus-checker.js";
