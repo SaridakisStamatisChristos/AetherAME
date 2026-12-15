@@ -29,7 +29,10 @@ export const modes=Object.freeze({
 "circle-claim":{"label":"Trigonometric polynomial identity","example":["s^2+c^2","1"],"fields":["Left expression (s=sin, c=cos)","Right expression"]},
 "rational-discover":{"label":"Rational discovery","example":["{\"seed\":42,\"expressions\":32,\"pairs\":12}"],"fields":["Configuration JSON"]},
 "circle-discover":{"label":"Trigonometric discovery","example":["{\"seed\":42,\"expressions\":32,\"pairs\":12}"],"fields":["Configuration JSON"]},
-"formal-export":{"label":"Coq proof source export","example":["(x+1)^2=x^2+2*x+1","x"],"fields":["Integer polynomial identity","Variable"]}
+"formal-export":{"label":"Coq proof source export","example":["(x+1)^2=x^2+2*x+1","x"],"fields":["Integer polynomial identity","Variable"]},
+"formal-rational-export":{"label":"Coq rational / multivariate proof source","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Rational identity"]},
+"formal-fol-export":{"label":"Coq quantified proof source","example":["[[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"pred\",\"P\",[\"const\",\"a\"]]"],"fields":["Premises JSON","Goal JSON"]},
+"formal-prop-export":{"label":"Coq propositional proof source","example":["[[\"atom\",\"p\"],[\"imp\",[\"atom\",\"p\"],[\"atom\",\"q\"]]]","[\"atom\",\"q\"]"],"fields":["Premises JSON","Goal JSON"]}
 });
 export function validateRequest(request){
  if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
@@ -44,6 +47,9 @@ export function execute(request){
  case "circle-claim":{const r=ame.assessCircleIdentity(...a);return ["PROVED","REFUTED"].includes(r.status)?{...r,verification:ame.verifyCircleIdentity(r)}:r}
  case "rational-discover":return ame.discoverRational(JSON.parse(a[0]));
  case "circle-discover":return ame.discoverCircle(JSON.parse(a[0]));
+ case "formal-rational-export":return ame.exportFormalRationalIdentity(a[0]);
+ case "formal-fol-export":return ame.exportFormalFirstOrder(JSON.parse(a[0]),JSON.parse(a[1]));
+ case "formal-prop-export":return ame.exportFormalPropositional(JSON.parse(a[0]),JSON.parse(a[1]));
  case "formal-export":return {...ame.exportFormalIdentity(...a),status:"SOURCE_GENERATED_NOT_CHECKED"};
  case "identity":{const certificate=ame.analyze(a[0]);return {certificate,verification:ame.check(a[0],certificate)}}
  case "independent":return ame.inspectPolynomial(a[0]);

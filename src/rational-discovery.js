@@ -13,11 +13,11 @@ function rationalDiscovery(make,normalize,verifyRational,inspect){
    const domainPoly=domain.reduce((v,p)=>k.pMul(v,k.exact(k.squarefree(p),k.pGcd(v,k.squarefree(p)))),[k.O]);
    const domainText=k.out(domainPoly);
    const rec={schema:"ame-rational-identity-v1",left,right,variable,a,b,domain:domainText,meaning:"EQUALITY_ON_COMMON_REAL_DOMAIN"};
-   if(!diff.length)return {...rec,status:"PROVED",difference:[],witness:null};
+   if(!diff.length){const result={...rec,status:"PROVED",difference:[],witness:null};const v=verifyRationalIdentity(result);return v.status==="VALID"?result:{status:"INCONCLUSIVE",left,right,variable,reason:"independent verification "+v.status}}
    // A nonzero univariate polynomial and finite union of excluded roots cannot
    // cover more integers than their total degrees.
    const bound=diff.length+domainPoly.length+q.length+s.length;
-   for(let i=0;i<=bound;i++){const x=k.q(BigInt(i));if(k.value(domainPoly,x)[0]&&k.value(q,x)[0]&&k.value(s,x)[0]&&k.value(diff,x)[0])return {...rec,status:"REFUTED",difference:k.out(diff),witness:{x:String(i),left:k.fmt(k.div(k.value(p,x),k.value(q,x))),right:k.fmt(k.div(k.value(r,x),k.value(s,x)))}}}
+   for(let i=0;i<=bound;i++){const x=k.q(BigInt(i));if(k.value(domainPoly,x)[0]&&k.value(q,x)[0]&&k.value(s,x)[0]&&k.value(diff,x)[0]){const result={...rec,status:"REFUTED",difference:k.out(diff),witness:{x:String(i),left:k.fmt(k.div(k.value(p,x),k.value(q,x))),right:k.fmt(k.div(k.value(r,x),k.value(s,x)))}};const v=verifyRationalIdentity(result);return v.status==="VALID"?result:{status:"INCONCLUSIVE",left,right,variable,reason:"independent verification "+v.status}}}
    throw Error("witness invariant");
   }catch(e){return {status:"INCONCLUSIVE",left,right,variable,reason:e.message}}
  }

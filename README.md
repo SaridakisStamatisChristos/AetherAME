@@ -46,7 +46,7 @@ The original prototype is preserved in [archive/](archive/README.md) as a histor
 
 ## Gap-closure branch extensions
 
-See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 29 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
+See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 32 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
 
 ## Remaining-gap campaign
 
@@ -61,3 +61,5 @@ npm run ame -- formal-export '(x+1)^2=x^2+2*x+1'
 ```
 
 Coq is optional for checking exported proof source; it is not required for the browser or ordinary CLI. The legacy JSON graph format remains portable. For durable concurrent CLI storage use SQLite.
+
+Coq exports: formal-rational-export, formal-fol-export, formal-prop-export. Source generation alone is not machine verification. The `claim`, `discover` and `graph` CLI commands select crash-recoverable SQLite automatically for .sqlite, .sqlite3 and .db paths; .json retains legacy interchange behavior.

@@ -1,3 +1,5 @@
+import {isolateRealRoots} from "./real-algebra.js";
+import {verifyRealRoots} from "./real-checker.js";
 import {parse} from "./kernel.js";
 import {assessRationalIdentity,verifyRationalIdentity,discoverRational} from "./rational-discovery.js";
 // Polynomial expressions in s=sin(theta), c=cos(theta). Substitute the rational
@@ -7,12 +9,13 @@ function convert(source){
  function walk(t){switch(t.type){case "integer":return t.value;case "variable":if(t.name==="s")return "2*x/(1+x^2)";if(t.name==="c")return "(1-x^2)/(1+x^2)";throw Error("only s,c allowed");case "negate":return "-("+walk(t.arg)+")";case "power":return "("+walk(t.base)+")^"+t.exponent;case "binary":if(t.op==="/")throw Error("polynomial circle expressions only");return "("+walk(t.left)+")"+t.op+"("+walk(t.right)+")";default:throw Error("invalid AST")}}
  return walk(ast.left);
 }
+function noParameterHoles(domain){const roots=isolateRealRoots(domain);return roots.status!=="ALL_REAL"&&roots.roots.length===0&&verifyRealRoots(domain,roots).status==="VALID"}
 export function assessCircleIdentity(left,right){
- try{const a=convert(left),b=convert(right),r=assessRationalIdentity(a,b);if(!["PROVED","REFUTED"].includes(r.status)||verifyRationalIdentity(r).status!=="VALID")return {status:"INCONCLUSIVE",left,right};return {schema:"ame-circle-identity-v1",status:r.status,left,right,substitution:r,meaning:"FOR_ALL_REAL_ANGLES"}}
+ try{const a=convert(left),b=convert(right),r=assessRationalIdentity(a,b);if(!["PROVED","REFUTED"].includes(r.status)||verifyRationalIdentity(r).status!=="VALID"||!noParameterHoles(r.domain))return {status:"INCONCLUSIVE",left,right};return {schema:"ame-circle-identity-v1",status:r.status,left,right,substitution:r,meaning:"FOR_ALL_REAL_ANGLES"}}
  catch(e){return {status:"INCONCLUSIVE",left,right,reason:e.message}}
 }
 export function verifyCircleIdentity(r){
- try{return {status:r.schema==="ame-circle-identity-v1"&&r.meaning==="FOR_ALL_REAL_ANGLES"&&r.status===r.substitution.status&&["PROVED","REFUTED"].includes(r.status)&&convert(r.left)===r.substitution.left&&convert(r.right)===r.substitution.right&&verifyRationalIdentity(r.substitution).status==="VALID"?"VALID":"INVALID"}}catch(e){return {status:"INVALID",reason:e.message}}
+ try{return {status:r.schema==="ame-circle-identity-v1"&&r.meaning==="FOR_ALL_REAL_ANGLES"&&r.status===r.substitution.status&&["PROVED","REFUTED"].includes(r.status)&&convert(r.left)===r.substitution.left&&convert(r.right)===r.substitution.right&&verifyRationalIdentity(r.substitution).status==="VALID"&&noParameterHoles(r.substitution.domain)?"VALID":"INVALID"}}catch(e){return {status:"INVALID",reason:e.message}}
 }
 export function discoverCircle({seed=42,expressions=60,pairs=30}={}){
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Number.isInteger(expressions)||expressions<12||expressions>96||!Number.isInteger(pairs)||pairs<4||pairs>64)throw Error("circle discovery budget");

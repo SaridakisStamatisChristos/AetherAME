@@ -29,3 +29,4 @@ export {exportFormalIdentity} from "./formal-export.js";
 export {integrateElementary} from "./advanced-integration.js";
 export {proveHorn} from "./horn.js";
 export {exportFormalRationalIdentity,exportFormalFirstOrder} from "./formal-extended.js";
+export {exportFormalPropositional} from "./formal-propositional.js";

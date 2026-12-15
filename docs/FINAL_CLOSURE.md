@@ -26,3 +26,8 @@ Horn forward saturation with indexed ground facts, quantified term matching and 
 
 ## Extended proof-assistant interoperability
 Coq Q rational and multivariate identity theorem source with explicit original nonzero divisor guards and safe generated variable names; first-order sequent theorem source over a nonempty domain, with arity-specific predicates/functions and de Bruijn binding. The Coq ring/field/firstorder tactics must discharge actual goals; unsupported proof attempts fail rather than admit. Ten extended fixture theorems compiled and coqchk-gated in CI (pending). This is a per-statement formal verification route, not a proof of the entire JS runtime or all producer/verifier translations.
+
+## Additional assurance
+- Coq finite propositional reference checker enumerates all bit-vector valuations and proves coverage and sequent soundness; six positive/negative fixtures. Browser/CLI exports include this reference proof as well as rational and quantified source. Current UI count 32.
+- Direct rational claims now fail closed unless independent verification accepts. Circle parameter coverage additionally requires independent Sturm evidence that the substituted domain polynomial has no real roots; continuity covers the single missing circle point.
+- CLI automatically routes .sqlite/.sqlite3/.db knowledge paths through SQLite for claim/discovery/graph; JSON remains compatible as interchange. All gates pending new CI. Prior nine-job qualification run 49425519521 passed including Coq 8.18.0, 106 polynomial fixtures and coqchk.
