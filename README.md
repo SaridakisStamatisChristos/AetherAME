@@ -63,3 +63,5 @@ npm run ame -- formal-export '(x+1)^2=x^2+2*x+1'
 Coq is optional for checking exported proof source; it is not required for the browser or ordinary CLI. The legacy JSON graph format remains portable. For durable concurrent CLI storage use SQLite.
 
 Coq exports: formal-rational-export, formal-fol-export, formal-prop-export. Source generation alone is not machine verification. The `claim`, `discover` and `graph` CLI commands select crash-recoverable SQLite automatically for .sqlite, .sqlite3 and .db paths; .json retains legacy interchange behavior.
+
+With Coq installed locally, `npm run ame -- formal-check rational '(x^2-y^2)/(x-y)=x+y'` invokes the actual proof assistant and reports VERIFIED_BY_COQC only after a successful check. Other statement kinds: integer, prop, fol. Missing Coq is reported as UNAVAILABLE; failed tactics as NOT_PROVED, not mathematical refutation. No shell is used and arbitrary Coq source is not accepted.

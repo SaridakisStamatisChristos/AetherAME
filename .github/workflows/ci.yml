@@ -80,3 +80,4 @@ jobs:
       - run: node scripts/formal-propositional-fixtures.mjs
       - run: cd formal && coqc Propositional.v && coqc PropositionalFixtures.v
       - run: cd formal && coqchk Polynomial Fixtures ExtendedFixtures Propositional PropositionalFixtures
+      - run: node scripts/formal-check-smoke.mjs
