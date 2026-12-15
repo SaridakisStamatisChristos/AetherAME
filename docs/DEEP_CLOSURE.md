@@ -23,3 +23,5 @@ For reduced N/D and nonconstant polynomial Q, a rational solution R=A/T of R'+Q'
 
 ## Workstation
 38 modes, new finite findings carry their exact operation table and independently validate on session restore. Existing structured elementary integration attempts the differential exponential solver for nonaffine phases. Candidate 1.1.0-rc.3. All qualification gates pending final observed CI.
+
+Qualification repair: run 49444351502 caught an off-by-one in converting four polynomial lengths into an infinity degree bound (the four +1 offsets cancel). Corrected formula and added 15 generated rational-primitive recovery cases, including cancellation and repeated poles. No negative certificate accepted using the erroneous bound. Multivariate Coq job 49444165731 succeeded with 58 fixtures and coqchk. Final full matrix pending.

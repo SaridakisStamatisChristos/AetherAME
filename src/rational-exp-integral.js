@@ -12,7 +12,7 @@ function rationalExp(make,normalize,verifyRational,solveLinear,verifyLinear){
   const N=k.poly(original.numerator),D=k.poly(original.denominator);
   k.need(N.length<=17&&D.length<=17,"rational coefficient degree budget");
   const T=k.exact(D,k.squarefree(D)),Td=k.deriv(T);
-  const degree=N.length?T.length+N.length-D.length-g.length-1:-1;
+  const degree=N.length?T.length+N.length-D.length-g.length:-1;
   // deg(A/T) = deg(N/D)-deg(Q'), unless coefficient is zero.
   // D*(A'T - A*T' + Q'*A*T) = N*T^2.
   const rhs=k.pMul(N,k.pMul(T,T));
