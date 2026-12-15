@@ -64,7 +64,20 @@ function elementaryVerifier(make,inspect){
     const outer=tag==="sin"?atom(["cos",a]):tag==="cos"?neg(atom(["sin",a])):tag==="exp"?v:tag==="logabs"?inv(z.v):inv(plus(Q(1),power(z.v,2)));
     return {v,d:times(outer,z.d)};
    }
-   function identity(a,b){const s=wrap(a.n)+"*"+wrap(b.d)+"="+wrap(b.n)+"*"+wrap(a.d);if(s.length>4096)throw new k.BudgetError("identity expression budget");const r=inspect(s);if(r.status!=="COMPUTED")throw new k.BudgetError("independent identity checker: "+r.status);return r.certificate.status==="IDENTITY"}
+   function identity(a,b){const s=wrap(a.n)+"*"+wrap(b.d)+"="+wrap(b.n)+"*"+wrap(a.d);if(s.length>4096)throw new k.BudgetError("identity expression budget");const r=inspect(s);if(r.status!=="COMPUTED")throw new k.BudgetError("independent identity checker: "+r.status);if(r.certificate.status==="IDENTITY")return true;
+    // Reduce the independently computed polynomial modulo cos(g)^2=1-sin(g)^2.
+    // Functions at distinct arguments remain independent opaque atoms.
+    const reverse=new Map([...names].map(([t,id])=>[id,JSON.parse(t)])),reduced=new Map();
+    function insert(powers,c){const id=JSON.stringify([...powers].filter(([,n])=>n).sort((a,b)=>a[0]<b[0]?-1:1)),v=add(reduced.get(id)||Z,c);if(v[0])reduced.set(id,v);else reduced.delete(id);if(reduced.size>512)throw new k.BudgetError("trigonometric normal form budget")}
+    for(const term of r.certificate.difference){
+     const factors=term.powers,initial=new Map();const cos=[];
+     for(const [id,n] of factors){const t=reverse.get(id);if(t?.[0]==="cos"&&n>=2){cos.push([id,t,n]);initial.set(id,n%2)}else initial.set(id,n)}
+     function expand(i,p,c){k.tick();if(i===cos.length){insert(p,c);return}const [id,t,n]=cos[i],s=symbol(["sin",t[1]]),m=Math.floor(n/2);let choose=1n;
+      for(let j=0;j<=m;j++){const v=new Map(p);v.set(s,(v.get(s)||0)+2*j);expand(i+1,v,mul(c,q(j%2?-choose:choose)));choose=choose*BigInt(m-j)/BigInt(j+1)}
+     }
+     expand(0,initial,read(term.coefficient));
+    }
+    return reduced.size===0}
    const src=dual(canon(expression)),stored=dual(canon(record.expression)),out=dual(canon(record.result));
    need(identity(src.v,stored.v),"changed source");
    need(operation==="derivative"?identity(src.d,out.v):identity(out.d,src.v),"derivative identity mismatch");

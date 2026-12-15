@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {integrateElementary} from "../src/advanced-integration.js";
+import {verifyElementaryCalculus} from "../src/elementary-checker.js";
+const x=["var","x"],q=s=>["q",s],p=(a,n)=>["pow",a,n],m=(...a)=>["mul",...a],a=(...x)=>["add",...x];
+test("independently checked integration by parts, chain substitution and trigonometric reductions",()=>{const cases=[m(x,["exp",x]),m(p(x,2),["exp",x]),m(x,["sin",x]),m(x,["cos",x]),["atan",x],p(["sin",x],2),p(["cos",x],2),m(["sin",x],["cos",x]),m(["sin",x],p(["cos",x],-1)),p(a(q("1"),p(x,2)),-1),m(q("2"),x,["exp",p(x,2)])];for(const e of cases){const r=integrateElementary(e);assert.equal(r.status,"TRANSFORMED",JSON.stringify([e,r]));assert.equal(verifyElementaryCalculus(e,"x","integral",r).status,"VALID",JSON.stringify(e))}assert.notEqual(integrateElementary(["exp",p(x,2)]).status,"TRANSFORMED");const e=p(["sin",x],2),r=integrateElementary(e);assert.equal(verifyElementaryCalculus(e,"x","integral",{...r,result:x}).status,"INVALID")});
