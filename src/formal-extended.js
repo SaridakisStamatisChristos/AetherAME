@@ -43,7 +43,7 @@ function formalExports(parse,fol){
   const fs=c.map(f=>formula(f)),g=formula(goal);
   const binders=["(D : Type)","(inhabitant : D)",...[...constants.values()].map(x=>"("+x.name+" : D)"),...[...functions.values()].map(x=>"("+x.name+" : "+Array(x.arity+1).fill("D").join(" -> ")+")"),...[...predicates.values()].map(x=>"("+x.name+" : "+Array(x.arity).fill("D").concat("Prop").join(" -> ")+")")];
   const statement="forall "+binders.join(" ")+", "+[...fs,g].join(" -> ");
-  const coq="From Coq Require Import Classical.\\nTheorem generated_first_order : "+statement+".\\nProof. intros. firstorder. Qed.\\nPrint Assumptions generated_first_order.\\n";
+  const coq="From Coq Require Import Classical.\\nTheorem generated_first_order : "+statement+".\\nProof. intros; try subst; firstorder congruence. Qed.\\nPrint Assumptions generated_first_order.\\n";
   if(coq.length>32000)throw Error("formal source budget");
   return {schema:"ame-coq-fol-source-v1",status:"SOURCE_GENERATED_NOT_CHECKED",coq:coq.replaceAll("\\n","\n"),symbols:{constants:Object.fromEntries(constants),functions:Object.fromEntries(functions),predicates:Object.fromEntries(predicates)}};
  }

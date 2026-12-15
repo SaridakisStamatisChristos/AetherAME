@@ -36,11 +36,11 @@ Theorem check_sound : forall n premises goal,
  eval v goal = true.
 Proof.
  intros n premises goal H v L P.
- unfold check in H. apply forallb_forall with (x:=v) in H.
- - unfold holds in H.
-   assert (A : forallb (eval v) premises = true).
-   { apply forallb_forall. exact P. }
-   rewrite A in H. exact H.
- - apply valuations_complete. exact L.
+ unfold check in H. rewrite forallb_forall in H.
+ assert (V : In v (valuations n)) by (apply valuations_complete; exact L).
+ specialize (H v V). unfold holds in H.
+ assert (A : forallb (eval v) premises = true).
+ { apply forallb_forall. exact P. }
+ rewrite A in H. exact H.
 Qed.
 Print Assumptions check_sound.
