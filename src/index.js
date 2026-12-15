@@ -25,3 +25,4 @@ export {findFiniteCountermodel,verifyFiniteCountermodel} from "./finite-model.js
 export {reasonFirstOrder} from "./first-order-portfolio.js";
 export {assessRationalIdentity,verifyRationalIdentity,discoverRational,verifyRationalDiscovery} from "./rational-discovery.js";
 export {assessCircleIdentity,verifyCircleIdentity,discoverCircle,verifyCircleDiscovery} from "./circle-discovery.js";
+export {exportFormalIdentity} from "./formal-export.js";

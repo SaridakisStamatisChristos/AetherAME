@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {exportFormalIdentity} from "../src/formal-export.js";
+test("restricted formal export constructor safety",()=>{const r=exportFormalIdentity("(x+1)^2=x^2+2*x+1");assert.match(r.coq,/apply check_sound/);assert.throws(()=>exportFormalIdentity("x/x=1"));assert.throws(()=>exportFormalIdentity("x+y=x"));assert.throws(()=>exportFormalIdentity("x^0+bad^0=2"));assert.throws(()=>exportFormalIdentity("x=x. Admitted."))});
