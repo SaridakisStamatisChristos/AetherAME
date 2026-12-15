@@ -1,21 +1,13 @@
 import {open,readFile,rename,unlink,stat} from "node:fs/promises";
 import {dirname,basename,join,resolve} from "node:path";
 import {randomUUID,createHash} from "node:crypto";
-import {setTimeout as delay} from "node:timers/promises";
+import {withRecoverableJSONLock} from "./json-lock.js";
 import {createKnowledgeGraph,restoreKnowledgeGraph} from "./discovery.js";
 const MAX_BYTES=16*1024*1024;
 const hash=data=>createHash("sha256").update(data).digest("hex");
 export class GraphConflict extends Error{constructor(message){super(message);this.name="GraphConflict"}}
 export class GraphLockError extends Error{constructor(message){super(message);this.name="GraphLockError"}}
-async function withLock(path,fn,{timeoutMs=5000}={}){
- if(!Number.isInteger(timeoutMs)||timeoutMs<0||timeoutMs>60000)throw Error("invalid lock timeout");
- path=resolve(path);const lock=path+".ame-lock",deadline=Date.now()+timeoutMs;let handle;
- while(!handle){
-  try{handle=await open(lock,"wx",0o600)}catch(e){if(e.code!=="EEXIST")throw e;if(Date.now()>=deadline)throw new GraphLockError("Graph is locked. A crashed writer may require manual recovery; never remove a live writer's lock.");await delay(20)}
- }
- try{await handle.writeFile(JSON.stringify({pid:process.pid,nonce:randomUUID()}));await handle.sync();return await fn(path)}
- finally{await handle.close();await unlink(lock)}
-}
+async function withLock(path,fn,options={}){return withRecoverableJSONLock(path,fn,{...options,LockError:GraphLockError})}
 async function load(path){
  const handle=await open(path,"r");try{
   const info=await handle.stat();if(!info.isFile()||info.size>MAX_BYTES)throw Error("invalid graph file");
