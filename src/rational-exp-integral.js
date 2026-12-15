@@ -1,8 +1,9 @@
 import {exactToolkit} from "./exact-tools.js";
 import {rationalExpression,solveLinear} from "./algebra.js";
 import {verifyRational} from "./rational-checker.js";
-import {verifyLinear} from "./algebra-checker.js";
-function rationalExp(make,normalize,verifyRational,solveLinear,verifyLinear){
+import {verifyRationalExponentialIntegral} from "./rational-exp-checker.js";
+export {verifyRationalExponentialIntegral} from "./rational-exp-checker.js";
+function rationalExp(make,normalize,verifyRational,solveLinear){
  const key=JSON.stringify;
  function problem(source,q,variable,original){
   const k=make(),Q=k.poly(q),g=k.deriv(Q);
@@ -26,26 +27,6 @@ function rationalExp(make,normalize,verifyRational,solveLinear,verifyLinear){
   }
   return {k,Q,N,D,T,g,degree,rhs,transform,matrix,b};
  }
- function verifyRationalExponentialIntegral(source,q,variable,r){
-  try{
-   const s=problem(source,q,variable,r.original),{k}=s;
-   k.need(r.schema==="ame-rational-exp-integral-v1"&&r.variable===variable&&key(r.q)===key(k.out(s.Q))&&r.meaning==="RATIONAL_COEFFICIENT_PRIMITIVE_R_EXP_Q","record mismatch");
-   if(s.empty)return {status:r.status==="EMPTY_DOMAIN"&&r.numerator===null&&r.denominator===null&&r.linear===null?"VALID":"INVALID"};
-   k.need(r.degreeBound===s.degree&&key(r.denominator)===key(k.out(s.T)),"wrong pole or degree bound");
-   if(s.degree<0){
-    k.need(r.linear===null,"unexpected linear evidence");
-    if(!s.N.length)return {status:r.status==="INTEGRATED"&&key(r.numerator)==="[]"?"VALID":"INVALID"};
-    return {status:r.status==="NO_RATIONAL_COEFFICIENT_PRIMITIVE"&&r.numerator===null?"VALID":"INVALID"};
-   }
-   const v=verifyLinear(s.matrix,s.b,r.linear);if(v.status!=="VALID")return v;
-   if(r.linear.status==="INCONSISTENT")return {status:r.status==="NO_RATIONAL_COEFFICIENT_PRIMITIVE"&&r.numerator===null?"VALID":"INVALID"};
-   k.need(r.linear.status==="UNIQUE"&&r.status==="INTEGRATED","unexpected solution kind");
-   const A=k.poly(r.numerator);k.need(key(r.numerator)===key(k.out(A))&&A.length<=s.degree+1&&k.pEq(A,k.poly(r.linear.particular)),"wrong solution");
-   // Direct cleared derivative check, independently of RREF acceptance.
-   k.need(k.pEq(s.transform(A),s.rhs),"wrong rational derivative");
-   return {status:"VALID",scope:"RATIONAL_COEFFICIENT_CLASS"};
-  }catch(e){return {status:e.name==="BudgetError"?"INCONCLUSIVE":"INVALID",reason:e.message}}
- }
  function integrateRationalExponential(source,q,variable="x"){
   try{
    const original=normalize(source,variable),s=problem(source,q,variable,original),{k}=s,base={schema:"ame-rational-exp-integral-v1",variable,q:k.out(s.Q),original,meaning:"RATIONAL_COEFFICIENT_PRIMITIVE_R_EXP_Q"};
@@ -59,6 +40,6 @@ function rationalExp(make,normalize,verifyRational,solveLinear,verifyLinear){
    const v=verifyRationalExponentialIntegral(source,q,variable,r);return v.status==="VALID"?{...r,verification:v}:{status:"INCONCLUSIVE",reason:v.reason??v.status};
   }catch(e){return {status:"INCONCLUSIVE",reason:e.message}}
  }
- return {integrateRationalExponential,verifyRationalExponentialIntegral};
+ return {integrateRationalExponential};
 }
-export const {integrateRationalExponential,verifyRationalExponentialIntegral}=rationalExp(exactToolkit,rationalExpression,verifyRational,solveLinear,verifyLinear);
+export const {integrateRationalExponential}=rationalExp(exactToolkit,rationalExpression,verifyRational,solveLinear);

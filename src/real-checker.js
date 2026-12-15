@@ -10,8 +10,8 @@ function realVerifier(make,verifyRational){
   need(p.length>=1&&Array.isArray(roots)&&roots.length<=128,"invalid root record");
   const seq=sequence(k,p),count=infinity(k,seq,-1)-infinity(k,seq,1);need(count===roots.length,"incomplete root coverage");
   let previous=null;
-  return roots.map((r,i)=>{
-   need(r.index===i,"wrong root index");const lo=read(r.lower),hi=read(r.upper);
+  return Array.from(roots,(r,i)=>{
+   need(r&&r.index===i,"missing or wrong root index");const lo=read(r.lower),hi=read(r.upper);
    need(cmp(lo,hi)<0&&(!previous||cmp(previous,lo)<=0),"overlapping or reversed isolating intervals");
    need(value(p,lo)[0]!==0n&&value(p,hi)[0]!==0n,"root at endpoint");
    need(at(k,seq,lo)-at(k,seq,hi)===1,"interval does not isolate a unique root");

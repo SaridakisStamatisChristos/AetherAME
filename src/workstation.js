@@ -42,7 +42,7 @@ export const modes=Object.freeze({
 "decide-epr":{"label":"Bernays–Schönfinkel relational decision","example":["[[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]"],"fields":["Prenex premises JSON","Goal JSON"]}
 });
 export function validateRequest(request){
- if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
+ if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!Array.from(request.args).every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
  return {mode:request.mode,args:[...request.args]};
 }
 export function execute(request){
@@ -77,14 +77,14 @@ export function execute(request){
  case "rational-integral":{const result=ame.integrateRational(...a);return {...result,verification:ame.verifyRationalIntegral(a[0],result)}}
  case "elementary":{const e=JSON.parse(a[0]),result=ame.elementaryCalculus(e,a[1],a[2]);return result.status==="TRANSFORMED"?{...result,verification:ame.verifyElementaryCalculus(e,a[1],a[2],result)}:result}
  case "campaign":return ame.runDiscoveryCampaign(JSON.parse(a[0]));
- case "factor":return ame.factorPolynomial(JSON.parse(a[0]));
- case "linear":return ame.solveLinear(JSON.parse(a[0]),JSON.parse(a[1]));
- case "rational":return ame.rationalExpression(...a);
+ case "factor":{const p=JSON.parse(a[0]),r=ame.factorPolynomial(p);return {...r,verification:ame.verifyFactorization(p,r)}}
+ case "linear":{const A=JSON.parse(a[0]),b=JSON.parse(a[1]),r=ame.solveLinear(A,b);return {...r,verification:ame.verifyLinear(A,b,r)}}
+ case "rational":{const r=ame.rationalExpression(...a);return {...r,verification:ame.verifyRational(a[0],a[1],r)}}
  case "inequality":return ame.inequality(...a);
  case "prove":return ame.prove(JSON.parse(a[0]),JSON.parse(a[1]));
  case "geometry":return ame.transmuteGeometry(...a);
- case "calculus":return ame.calculus(...a);
- case "integral":return ame.definiteIntegral(...a);
+ case "calculus":{const r=ame.calculus(...a);return {...r,verification:ame.verifyCalculus(a[0],r)}}
+ case "integral":{const r=ame.definiteIntegral(...a);return {...r,verification:ame.verifyCalculus(a[0],r)}}
  case "discover":return ame.runDiscovery(JSON.parse(a[0]));
  case "claim":return ame.assessConjecture(...a);
  default:throw Error("Unknown mode");

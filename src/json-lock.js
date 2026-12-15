@@ -25,10 +25,11 @@ export async function withRecoverableJSONLock(path,fn,{timeoutMs=5000,LockError=
    let old=null,markerExists=false;
    try{const s=await stat(marker);markerExists=true;if(s.size<=4096){try{old=JSON.parse(await readFile(marker,"utf8"))}catch(e){if(e.code==="ENOENT")continue}}}
    catch(e){if(e.code!=="ENOENT")throw e}
-   if(old?.format===format&&old.guard===guard&&typeof old.nonce==="string"){
+   const recoverable=old?.format===format&&old.guard===guard&&typeof old.nonce==="string";
+   if(recoverable){
     await unlink(marker);continue;
    }
-   if(markerExists&&recoverLegacy!==null&&old?.format!==format){
+   if(markerExists&&recoverLegacy!==null&&!recoverable){
     if(recoverLegacy!=="CONFIRMED_ALL_LEGACY_WRITERS_STOPPED")throw new LockError("Legacy recovery requires explicitly quiescent pre-upgrade writers");
     const backup=marker+".recovered-"+randomUUID();
     await rename(marker,backup);continue;

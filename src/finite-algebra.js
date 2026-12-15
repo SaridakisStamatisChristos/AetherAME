@@ -27,7 +27,10 @@ function finiteAlgebra(){
    function execute(code){const stack=[];for(const [op,v] of code){if(op==="v")stack.push(env.get(v));else if(op==="c")stack.push(v);else{const r=stack.pop(),l=stack.pop();stack.push(table[l][r])}}return stack[0]}
    if(record.status==="REFUTED"){const w=record.witness;if(!Array.isArray(w?.values)||w.values.length!==vars.length||!Array.from(w.values).every(v=>Number.isInteger(v)&&v>=0&&v<n))return {status:"INVALID"};
     let rank=0,factor=1;vars.forEach((v,i)=>{env.set(v,w.values[i]);rank+=w.values[i]*factor;factor*=n});
-    const l=execute(a),r=execute(b);return {status:l!==r&&l===w.left&&r===w.right&&record.assignments===rank+1?"VALID":"INVALID"}}
+    const l=execute(a),r=execute(b);if(l===r||l!==w.left||r!==w.right||record.assignments!==rank+1)return {status:"INVALID"};
+    // The certificate claims the first failure in the specified enumeration.
+    for(let i=0;i<rank;i++){let j=i;for(const v of vars){env.set(v,j%n);j=Math.floor(j/n)}if(execute(a)!==execute(b))return {status:"INVALID",reason:"not the first counterexample"}}
+    return {status:"VALID"}}
    if(record.status!=="PROVED"||record.witness!==null||record.assignments!==n**vars.length)return {status:"INVALID"};
    function all(i){if(i===vars.length)return execute(a)===execute(b);for(let v=0;v<n;v++){env.set(vars[i],v);if(!all(i+1))return false}return true}
    return {status:all(0)?"VALID":"INVALID"};
