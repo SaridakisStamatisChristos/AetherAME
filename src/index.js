@@ -27,3 +27,4 @@ export {assessRationalIdentity,verifyRationalIdentity,discoverRational,verifyRat
 export {assessCircleIdentity,verifyCircleIdentity,discoverCircle,verifyCircleDiscovery} from "./circle-discovery.js";
 export {exportFormalIdentity} from "./formal-export.js";
 export {integrateElementary} from "./advanced-integration.js";
+export {proveHorn} from "./horn.js";
