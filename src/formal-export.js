@@ -15,5 +15,5 @@ export function exportFormalIdentity(source,variable="x"){
   }
  }
  const left=term(ast.left),right=term(ast.right);if(left.length+right.length>20000)throw Error("formal expression budget");
- return {left,right,coq:"Require Import Polynomial.\nOpen Scope Z_scope.\nExample generated_identity : forall x, denote "+left+" x = denote "+right+" x.\nProof. apply check_sound. vm_compute. reflexivity. Qed.\nPrint Assumptions generated_identity.\n"};
+ return {left,right,coq:"From Coq Require Import ZArith.\nRequire Import Polynomial.\nOpen Scope Z_scope.\nExample generated_identity : forall x, denote "+left+" x = denote "+right+" x.\nProof. apply check_sound. vm_compute. reflexivity. Qed.\nPrint Assumptions generated_identity.\n"};
 }

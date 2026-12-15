@@ -1,4 +1,4 @@
-From Coq Require Import ZArith List Bool Ring.
+From Coq Require Import ZArith List Bool Ring Lia.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -44,9 +44,9 @@ Fixpoint normalize (e:expr) : poly :=
  | Neg a => scale (-1) (normalize a) end.
 Theorem normalize_sound : forall e x, eval (normalize e) x = denote e x.
 Proof.
- induction e; intro x; simpl.
- - ring.
- - ring.
+ induction e; intro x; cbn [normalize denote].
+ - change (z + x * 0 = z). ring.
+ - change (0 + x * (1 + x * 0) = x). ring.
  - rewrite eval_add, IHe1, IHe2. reflexivity.
  - rewrite eval_mul, IHe1, IHe2. reflexivity.
  - rewrite eval_scale, IHe. ring.
@@ -55,9 +55,9 @@ Qed.
 Definition zero_poly (p:poly) : bool := forallb (Z.eqb 0) p.
 Lemma zero_sound : forall p, zero_poly p = true -> forall x, eval p x = 0.
 Proof.
- induction p as [|a p IH]; intros H x; simpl.
+ induction p as [|a p IH]; intros H x.
  - reflexivity.
- - unfold zero_poly in H. simpl in H. apply andb_true_iff in H as [Ha Hp].
+ - change (a + x * eval p x = 0). unfold zero_poly in H. simpl in H. apply andb_true_iff in H as [Ha Hp].
    apply Z.eqb_eq in Ha. change (zero_poly p = true) in Hp.
    rewrite (IH Hp x). rewrite <- Ha. ring.
 Qed.
@@ -68,8 +68,7 @@ Proof.
  intros a b H x. unfold check in H.
  pose proof (zero_sound _ H x) as E.
  rewrite eval_add, eval_scale, !normalize_sound in E.
- apply Z.sub_eq_0_iff. replace (denote a x - denote b x) with
- (denote a x + -1 * denote b x) by ring. exact E.
+ lia.
 Qed.
 
 Print Assumptions normalize_sound.

@@ -15,3 +15,5 @@ Coq model for univariate integer polynomial expressions (addition, negation, mul
 
 ## Advanced elementary calculus
 Verified integration portfolio: polynomial-times-affine exp/sin/cos by repeated integration by parts, affine atan, sine/cosine squares, sine-cosine products, tangent/cotangent forms, inverse quadratic and polynomial chain substitution up to rational scale. Checker independently differentiates and reduces polynomial identities modulo cos(g)^2=1-sin(g)^2 for identical arguments. Returned advanced primitives require independent VALID; unrecognized or uncertifiable forms remain explicit. This is not a complete Risch implementation or an elementary-integrability decision procedure. No elementary primitive is falsely claimed for exp(x^2).
+
+Coq 8.18.0 actually installed and invoked in run 49424912991; first attempt failed at the variable-case tactic because simpl unfolded integer multiplication into a match. Repair uses explicit Horner-form goals and linear arithmetic in the final soundness proof. No proof obligation removed or admitted. Requalification required.
