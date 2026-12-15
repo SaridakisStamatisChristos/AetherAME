@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {exportFormalRationalIdentity,exportFormalFirstOrder} from "../src/formal-extended.js";
+test("extended formal source retains original division guards and safe symbol mapping",()=>{const r=exportFormalRationalIdentity("(x^2-y^2)/(x-y)=x+y");assert.equal(r.status,"SOURCE_GENERATED_NOT_CHECKED");assert.equal(r.nonzeroGuards.length,1);assert.match(r.coq,/~ \(\(v0 - v1\) == 0\)/);assert.throws(()=>exportFormalRationalIdentity("x=x. Admitted."));const f=exportFormalFirstOrder([["forall",["pred","P",["bound",0]]]],["pred","P",["const","a"]]);assert.match(f.coq,/forall \(b0 : D\),/);assert.match(f.coq,/firstorder/);assert.throws(()=>exportFormalFirstOrder([],["pred","P",["bound",0]]))});

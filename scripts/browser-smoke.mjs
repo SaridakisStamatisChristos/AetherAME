@@ -54,7 +54,7 @@ try{
   return r.result.value;
  }
  const status=()=>evaluate("document.querySelector('#status')?.textContent");
- const ready=()=>until(()=>evaluate("document.documentElement.dataset.ameReady==='true' && document.querySelectorAll('#modes button').length===11 && document.querySelector('#run')?.disabled===false"),"workstation ready");
+ const ready=()=>until(()=>evaluate("document.documentElement.dataset.ameReady==='true' && document.querySelectorAll('#modes button').length===39 && document.querySelector('#run')?.disabled===false"),"workstation ready");
  const click=id=>evaluate("document.getElementById("+JSON.stringify(id)+").click()");
  async function run(mode,args){
   await ready();
@@ -70,6 +70,11 @@ try{
  r=await run("geometry");assert.equal(r.model.kind,"CIRCLE");assert.equal(await evaluate("document.querySelectorAll('#visual svg polyline').length"),1);
  r=await run("prove");assert.equal(r.status,"PROVED");assert.ok(await evaluate("document.querySelectorAll('.proof-row').length")>=3);
  r=await run("integral");assert.equal(r.value,"9");
+ r=await run("real-inequality");assert.equal(r.verification.status,"VALID");
+ r=await run("first-order");assert.equal(r.status,"PROVED");assert.equal(r.verification.status,"VALID");
+ r=await run("conic");assert.equal(r.kind,"ELLIPSE");assert.equal(r.verification.status,"VALID");assert.ok(await evaluate("document.querySelectorAll('#visual svg polyline').length")>0);
+ r=await run("rational-integral");assert.equal(r.verification.status,"VALID");
+ r=await run("elementary");assert.equal(r.verification.status,"VALID");
  r=await run("claim");assert.equal(r.status,"PROVED");
  assert.match(await evaluate("document.getElementById('graph-summary').textContent"),/1 proved/);
  const saved=JSON.parse(await evaluate("localStorage.getItem('aetherame-workstation-v1')"));assert.equal(saved.graph.records.length,1);
@@ -90,7 +95,7 @@ try{
  await until(async()=>(await status())?.startsWith("Rejected:"),"unsafe expression rejection");
  assert.equal(await evaluate("document.querySelectorAll('#result img,#visual img').length"),0);
  assert.deepEqual(errors,[],"uncaught browser errors");
- console.log("Browser smoke passed: 6 engine executions, SVG, proof DAG, storage reload, cancellation, graph import/tamper rejection, safe text rendering.");
+ console.log("Browser smoke passed: 11 engine executions, SVG, proof DAG, storage reload, cancellation, graph import/tamper rejection, safe text rendering.");
 }finally{
  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error("Browser shutdown"))}pending.clear();
  if(ws)ws.close();

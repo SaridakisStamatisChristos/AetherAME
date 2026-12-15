@@ -1,0 +1,65 @@
+# Post-release campaign gap closure
+
+Baseline v1.0.0: 804cb1349d300006446bc1229c1bc16e0261d0d1; post-merge run 49420400329, all five qualification jobs and release job succeeded. Preserve the release and work on feature/campaign-gap-closure.
+
+## B initial repairs
+- Public independent arithmetic checks for RREF certificates (including invertible row transform, solution space dimension and basis), factor reconstruction and rational-root irreducibility claims, quotient/remainder and GCD. No invocation of the algebra producer in the checker. SEARCH_LIMIT makes no irreducibility claim.
+- Exact square-free polynomial Sturm sequences and real-root isolation; real algebraic roots are represented by a defining polynomial and disjoint rational isolating intervals, not rounded floating-point values. Sign charts partition the real line by indexed roots of the square-free union of numerator/denominator/domain obligations. Root membership uses GCD plus Sturm counts. The result is exact when completed; degree/coefficient/work bounds remain. Old rational-only inequality API preserved for compatibility; new solveRealInequality API handles irrational roots.
+- 12 native direct assertions passed, integration CI pending. No claim of unrestricted CAS completeness.
+
+## Outstanding ledger
+A: parser/verification robustness, explicit resource semantics. B: full rational-function independent checker, factorization beyond rational roots, integration of real sign charts and verification. C: quantified calculus, sound proof search. D: general conics and independent calculus/geometry certificates, broader analytic forms. E: discovery complexity and persistence locking/provenance. F: integrate new features, session concurrency and wider browser qualification. Each remains open until implementation and evidence; no blanket claim that all gaps are closed.
+
+## B extension
+- Independent rational function arithmetic with cross-multiplication, reduced denominator/GCD and square-free domain obligation comparison. Shares syntax parser but not rational normalization code; conservative limits may be inconclusive.
+- Kronecker factor search over Q: primitive integer lift, signed divisor samples, exact interpolation, exact division, recursive decomposition. COMPLETE only after all lower-degree candidate factors are exhausted or linear factors found; PARTIAL preserves unresolved factors. Bounded by sample-value/divisor/work/candidate limits. General multivariate factorization still open.
+- Zero polynomial real-root API explicitly reports ALL_REAL.
+
+## C quantified deduction
+- Separate first-order proof DAG schema ame-fol-v1 with closed terms, functions, predicates, equality, De Bruijn bound indices, universal/existential quantifiers and classical connectives. Predicate/function symbols identified by name and arity; nonempty domains.
+- Sequent rules with explicit contexts, external root assumptions, equality reflexivity/substitution, quantifier instantiation, fresh eigenconstant conditions for universal introduction and existential elimination, classical contradiction. Independent rule checker never calls proof search. Shared trusted syntax/substitution core. All returned proofs pass the checker.
+- Bounded search with term collection, memoization and depth/work caps; no claim of complete automated first-order decision (undecidable in general). Failed search returns INCONCLUSIVE. 20 native assertions passed, integration CI pending. Polynomial propositions remain in the existing separate proof system; arbitrary mathematical theories require explicit supplied axioms.
+
+## D general conics and calculus verification
+- Exact rational affine diagonalization of all real quadratic plane equations, including rotated conics, rank-one degeneracies, empty sets, lines, and the plane. Classifies via both canonical coefficients and original discriminant/homogeneous determinant invariants. Algebraic parameter maps represent radicals explicitly rather than approximating irrational radii. Canonical numerator pairs mean constant and sqrt(radicand) coefficients over a common polynomial denominator. The affine map converts back to original coordinates. Denominator zeros are excluded by definition; smooth ellipse/hyperbola maps omit the stated base point. Degenerate two-line maps carry both radical signs.
+- Conic verifier checks the affine determinant, transformed coefficients, independent discriminant classification and exact radical-ring substitution. Coverage uses structural checking of the supported map families (shared map specification, not an independently derived coverage proof). New API supplements existing circle/parabola API.
+- Independent polynomial calculus verification checks both expression certificates, term-level differentiation and exact endpoint values; it never invokes the calculus producer. Primitive convention omits an arbitrary function independent of the integration variable. CI pending. Transcendental/rational integration remains open.
+
+## B multivariate extension
+- Bounded multivariate factorization using degree-safe mixed-radix Kronecker substitution, univariate factorization, subset recombination and exact multivariate product checks. COMPLETE requires exhaustive recombination over complete univariate factors; resource limits produce PARTIAL with unresolved factors. Product verifier is independent of factor search but does not independently certify irreducibility. Degree encoding <=128 and at most 18 univariate factors per recombination group, 20000 subset trials.
+- Multivariate rational functions retain all original nonzero divisor constraints; exact cancellation of verified denominator factors when available. Fully reduced status requires complete denominator factorization; otherwise exact partial/unreduced representation. CI pending.
+
+## D analytic extension
+- General bounded univariate rational integration via square-free decomposition, modular polynomial inverses and Hermite repeated-pole reduction. Remaining proper fractions over square-free polynomials are exact logarithmic root sums: sum over roots alpha of N(alpha)/D'(alpha) times a local complex logarithm of x-alpha, with real part for real primitive. No numerical root approximation required; domain constraints and one integration constant per connected component are preserved. Independent derivative reconstruction checks rational terms and root-sum derivative identity and forbids new poles. Coefficient/work limits remain.
+- Structured elementary-function calculus for sin/cos/exp/logabs/atan and integer powers, product/chain rules, original domain constraints, and bounded affine/substitution integration rules. Non-elementary or unrecognized integrals remain UNSUPPORTED_INTEGRAL. General transcendental integration cannot be promised; independent elementary proof checking is still open. CI pending.
+
+## A and E closure
+- Primary coefficient bit budget now measures magnitude, consistent with independent checker; replay rejects malformed sparse array shape. Independent inspection exposes the checker's own canonical result without invoking the producer; no witness is claimed when none is constructed. Existing bounded grammar and resource outcomes preserved. A mechanically verified implementation remains separate research work.
+- Discovery candidate bucketing uses indexed signatures instead of linear lookup per collision; candidate order and original experiment schema preserved. Multi-experiment reports retain every observed seed/origin while deduplicating mathematical records; verified equivalence paths use only proved edges. Replays detect forged provenance.
+- Node storage now uses exclusive lockfiles and atomic read-modify-write transactions; optional SHA-256 compare-and-swap prevents stale replacement. CLI claim writes merge concurrent records. POSIX file and directory sync; Windows file sync and atomic rename, with directory durability explicitly weaker. Crashed locks require explicit manual recovery; no unsafe automatic stale-lock deletion. Locks assume cooperating writers and canonical path (not aliases/hardlinks). Cross-process contention and stale-writer tests in CI.
+
+## Independent extended verification
+- Real-root checker verifies square-free defining polynomial, every rational isolating interval, disjointness and complete root coverage using Sturm variation at infinity; sign-chart checker independently checks every real cell and root exclusion, using a separately verified rational normal form. It never calls the root isolator.
+- Elementary checker uses independent forward-mode symbolic differentiation and opaque function atoms, reduces equality to the independent polynomial checker, and verifies preserved real-domain restrictions. Algebraic-only equivalence may be inconclusive for nontrivial transcendental identities; it does not pretend to decide all elementary equality. New positive denominator 1+g^2 is allowed. Tests include tampered results and lost domain constraints.
+- Equivalence-path reflexivity requires a known proved graph endpoint rather than accepting arbitrary unparsed expressions. CI pending.
+
+## F workstation integration
+- 22 UI modes expose prior and expanded APIs; independent certificate verdicts displayed for root/sign-chart, conic, quantified proof, rational integral and elementary results. General conic parametric plots segment around poles and are explicitly approximate. Quantified proof explorer displays goal and dependencies. CLI commands added without removing old ones.
+- Browser persistence uses Web Locks plus compare-and-swap on raw stored version. A stale tab retains its in-memory work and must export/reload explicitly; no silent overwrite among cooperating tabs. If Web Locks is absent, automatic writes are disabled rather than pretending concurrency safety. Node transaction lock differs from browser lock; session snapshots are portable JSON.
+- Non-discovery requests no longer replay every graph record on every action; graph validation still occurs on restore/import and on graph changes. Chrome smoke expanded to new modes. Remaining: qualify cross-browser engines, and record final evidence.
+
+## Qualification repair
+Run 49422976715 found an INCONCLUSIVE result for the valid logabs primitive because unsimplified symbolic dual expressions exhausted the independent polynomial parser. Verification now eliminates algebraic zero/one terms and shares equal denominators before forming the identity; acceptance still requires the independent exact kernel. No tests removed.
+
+## Additional verification and portability
+- Independent multivariate quotient/domain checker reconstructs polynomial numerators and divisor obligations via the independent parser/evaluator, compares canonical domain sets, and checks exact cross multiplication. Its scope is representation/domain, not irreducibility or proof of minimal degree. Conservative expression limits remain.
+- Firefox and WebKit CI smoke jobs added with pinned Playwright 1.51.1 (CI-only dependency; no runtime package changes). All 22 modes, browser-worker execution, real multi-tab conflict, reload, forged import and mobile layout tested. Release candidate version 1.1.0-rc.1; v1.0.0 remains preserved. Cross-browser qualification is pending observed results.
+
+Cross-browser environment repair: run 49423420634 failed before launching Firefox/WebKit because Playwright 1.51.1 did not support ubuntu-latest (26.04) and npm reported a high vulnerability. CI now pins ubuntu-24.04 and Playwright 1.66.0 (stable registry release on 2026-12-15) and includes Chromium for the identical multi-tab smoke test. No test cases removed. Actual cross-browser results pending.
+
+## Factorization evidence closure
+- Full univariate verification reconstructs the product and independently proves each asserted irreducible factor using incremental Newton interpolation over signed integer divisor samples (producer uses Lagrange interpolation). Reducible residual claimed as irreducible is rejected; exhausted verifier budget is INCONCLUSIVE. Partial decomposition is explicitly identified.
+- Full multivariate verification first validates exact reconstruction, then independently verifies an encoded univariate factorization certificate for every asserted irreducible factor and exhausts degree-safe subset recombinations using a separate sparse product implementation. A candidate univariate certificate may be generated by the producer but is independently checked. This closes the product-only irreducibility gap within documented resource limits. CI pending.
+
+## Reduction claim closure
+A multivariate rational result claiming REDUCED must now have an independently certified complete denominator factorization, and separate sparse long division must show that no irreducible denominator factor divides the numerator. Exact but partial/unreduced results retain a narrower verdict. Forged reduction and zero-factorization statuses are regression-tested. This addresses mathematical status integrity, not just numerical reconstruction.

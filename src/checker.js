@@ -108,7 +108,15 @@ function createChecker(){
       return {status:valid?"VALID":"INVALID"};
     }catch(error){if(error instanceof Exhausted)return {status:"INCONCLUSIVE",reason:error.message};if(error instanceof Rejected)return {status:"INVALID",reason:error.message};return {status:"INCONCLUSIVE",reason:"checker failure"}}
   }
-  return Object.freeze({check});
+  function inspectPolynomial(source){
+    try{
+      const {equality,output}=calculate(source);
+      if(!equality)return {status:"COMPUTED",certificate:{schema:"ame-v1",status:"NORMALIZED",normalForm:output}};
+      const nonzero=output.length>0;
+      return {status:"COMPUTED",certificate:{schema:"ame-v1",status:nonzero?"NON_IDENTITY":"IDENTITY",domain:"Q[variables]",difference:output,...(nonzero?{witness:null}:{})}};
+    }catch(error){return {status:error instanceof Rejected?"INVALID_INPUT":"INCONCLUSIVE",reason:error.message||"checker failure"}}
+  }
+  return Object.freeze({check,inspectPolynomial});
 }
 
-export const {check} = createChecker();
+export const {check,inspectPolynomial} = createChecker();

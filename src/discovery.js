@@ -46,7 +46,7 @@ function createDiscovery(analyze,check,verifyProof){
  }
  function pairKey(a,b){return JSON.stringify(a<b?[a,b]:[b,a])}
  function nominate(generated){
-  const {config:c,expressions}=generated,groups=new Map();
+  const {config:c,expressions}=generated,groups=new Map(),signatures=new Map(expressions.map(e=>[e.text,JSON.stringify(e.signature)]));
   for(const e of expressions){const s=JSON.stringify(e.signature);if(!groups.has(s))groups.set(s,[]);groups.get(s).push(e)}
   const collisions=[];
   for(const group of groups.values())for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
@@ -61,7 +61,7 @@ function createDiscovery(analyze,check,verifyProof){
   const positiveBudget=Math.floor(c.pairs*3/4);
   // Round-robin signature buckets avoids consuming the entire budget in one class.
   const buckets=new Map();
-  for(const pair of collisions){const s=JSON.stringify(expressions.find(e=>e.text===pair.left).signature);if(!buckets.has(s))buckets.set(s,[]);buckets.get(s).push(pair)}
+  for(const pair of collisions){const s=signatures.get(pair.left);if(!buckets.has(s))buckets.set(s,[]);buckets.get(s).push(pair)}
   const lists=[...buckets.values()];let level=0;
   while(selected.length<positiveBudget){let found=false;for(const list of lists){const p=list[level];if(p){found=true;take(p.left,p.right,p.origin)}if(selected.length>=positiveBudget)break}if(!found)break;level++}
   const next=random(c.seed^0x85ebca6b);let attempts=0;

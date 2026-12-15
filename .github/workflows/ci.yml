@@ -48,3 +48,38 @@ jobs:
             exit 0
           fi
           gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AetherAME v1.0.0" --notes "Initial release: exact polynomial mathematics, symbolic algebra, classical proof DAGs, geometric and analytic transmutation, bounded discovery and an offline workstation. Qualified by the four Node matrix jobs and real Chrome smoke test. MIT licensed; see README for mathematical scope."
+  cross-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.66.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/cross-browser-smoke.mjs ${{ matrix.engine }}
+  formal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends coq
+      - run: coqc --version
+      - run: node scripts/formal-fixtures.mjs
+      - run: cd formal && coqc Polynomial.v && coqc Fixtures.v
+      - run: node scripts/formal-extended-fixtures.mjs
+      - run: cd formal && coqc ExtendedFixtures.v
+      - run: node scripts/formal-propositional-fixtures.mjs
+      - run: cd formal && coqc Propositional.v && coqc PropositionalFixtures.v
+      - run: node scripts/formal-multivariate-fixtures.mjs
+      - run: cd formal && coqc Multivariate.v && coqc MultivariateFixtures.v
+      - run: cd formal && coqchk Polynomial Fixtures ExtendedFixtures Propositional PropositionalFixtures Multivariate MultivariateFixtures
+      - run: node scripts/formal-check-smoke.mjs
