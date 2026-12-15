@@ -42,11 +42,11 @@ Scope: bounded exact rational polynomial mathematics, univariate and multivariat
 
 The original prototype is preserved in [archive/](archive/README.md) as a historical artifact, not served by the workstation.
 
-**Version:** 1.1.0-rc.2 (gap-closure candidate; v1.0.0 remains the published baseline). **License:** [MIT](LICENSE). Release publication is gated on successful CI.
+**Version:** 1.1.0-rc.3 (gap-closure candidate; v1.0.0 remains the published baseline). **License:** [MIT](LICENSE). Release publication is gated on successful CI.
 
 ## Gap-closure branch extensions
 
-See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 32 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
+See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 38 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
 
 ## Remaining-gap campaign
 
@@ -65,3 +65,7 @@ Coq is optional for checking exported proof source; it is not required for the b
 Coq exports: formal-rational-export, formal-fol-export, formal-prop-export. Source generation alone is not machine verification. The `claim`, `discover` and `graph` CLI commands select crash-recoverable SQLite automatically for .sqlite, .sqlite3 and .db paths; .json retains legacy interchange behavior.
 
 With Coq installed locally, `npm run ame -- formal-check rational '(x^2-y^2)/(x-y)=x+y'` invokes the actual proof assistant and reports VERIFIED_BY_COQC only after a successful check. Other statement kinds: integer, prop, fol. Missing Coq is reported as UNAVAILABLE; failed tactics as NOT_PROVED, not mathematical refutation. No shell is used and arbitrary Coq source is not accepted.
+
+## Deep closure candidate
+
+[DEEP_CLOSURE.md](docs/DEEP_CLOSURE.md) documents exact polynomial/rational hyperexponential integration, a decidable first-order relational fragment, exhaustive finite algebra discovery, crash-recoverable JSON locks and multivariate formal reference checking. CLI commands: exp-integral, rational-exp-integral, decide-universal, finite-law, finite-discover, formal-multivariate-export, formal-check multivariate. JSON now uses a persistent SQLite guard sidecar plus interoperable marker. Do not remove the guard while any writer can be active; pre-upgrade legacy markers remain fail-closed. Prefer SQLite for maximum transactional durability.

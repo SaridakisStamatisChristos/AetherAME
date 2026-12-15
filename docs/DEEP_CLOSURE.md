@@ -17,3 +17,9 @@ Function-free universal-prefix premises and existential-prefix goal (ground form
 
 ## Mechanized multivariate reference
 Coq sparse integer multivariate polynomial reference kernel: monomial insertion/merge, exact term insertion, addition, multiplication and scaling, expression normalization and soundness of zero-coefficient identity checking over every integer environment. It uses a distinct implementation, with 58 differential fixtures generated from JavaScript. Constructor-only exporter plus executable formal-check multivariate route. Proof-assistant check pending. Does not assert mechanically verified JavaScript parser/runtime or rational multivariate completeness; existing Q ring/field theorem export remains.
+
+## Rational hyperexponential integration
+For reduced N/D and nonconstant polynomial Q, a rational solution R=A/T of R'+Q'R=N/D can have poles only at roots of D, of order at most multiplicity(D)-1. Thus T=D/squarefree(D) is a universal denominator. Comparing order at infinity gives deg A=deg T+deg N-deg D-deg Q' for nonzero solutions. Solve the coefficient equations D(A'T-AT'+Q'AT)=NT² using exact RREF and independently validate the linear certificate plus cleared derivative. Negative degree or inconsistent system certifies nonexistence within the rational-coefficient class. Domain holes from original expression retained. Degree 16 input, 32x32 linear bounds; constant Q routed separately via rational integration. This is a complete restricted differential-equation algorithm, not a full Risch algorithm.
+
+## Workstation
+38 modes, new finite findings carry their exact operation table and independently validate on session restore. Existing structured elementary integration attempts the differential exponential solver for nonaffine phases. Candidate 1.1.0-rc.3. All qualification gates pending final observed CI.

@@ -32,7 +32,13 @@ export const modes=Object.freeze({
 "formal-export":{"label":"Coq proof source export","example":["(x+1)^2=x^2+2*x+1","x"],"fields":["Integer polynomial identity","Variable"]},
 "formal-rational-export":{"label":"Coq rational / multivariate proof source","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Rational identity"]},
 "formal-fol-export":{"label":"Coq quantified proof source","example":["[[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"pred\",\"P\",[\"const\",\"a\"]]"],"fields":["Premises JSON","Goal JSON"]},
-"formal-prop-export":{"label":"Coq propositional proof source","example":["[[\"atom\",\"p\"],[\"imp\",[\"atom\",\"p\"],[\"atom\",\"q\"]]]","[\"atom\",\"q\"]"],"fields":["Premises JSON","Goal JSON"]}
+"formal-prop-export":{"label":"Coq propositional proof source","example":["[[\"atom\",\"p\"],[\"imp\",[\"atom\",\"p\"],[\"atom\",\"q\"]]]","[\"atom\",\"q\"]"],"fields":["Premises JSON","Goal JSON"]},
+"exp-integral":{"label":"Polynomial exponential integration","example":["[\"1\",\"0\",\"2\"]","[\"0\",\"0\",\"1\"]"],"fields":["P coefficients JSON","Q exponent coefficients JSON"]},
+"rational-exp-integral":{"label":"Rational exponential integration","example":["1/x-1/x^2","[\"0\",\"1\"]","x"],"fields":["Rational coefficient","Q exponent coefficients JSON","Variable"]},
+"finite-law":{"label":"Finite algebra identity","example":["[[0,1],[1,0]]","[\"op\",[\"v\",0],[\"v\",1]]","[\"op\",[\"v\",1],[\"v\",0]]"],"fields":["Operation table JSON","Left term JSON","Right term JSON"]},
+"finite-discover":{"label":"Finite algebra discovery","example":["[[0,1,2],[1,2,0],[2,0,1]]","{\"seed\":7,\"terms\":24,\"pairs\":12}"],"fields":["Operation table JSON","Configuration JSON"]},
+"decide-universal":{"label":"Decidable relational logic fragment","example":["[[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]"],"fields":["Universal premises JSON","Existential or ground goal JSON"]},
+"formal-multivariate-export":{"label":"Coq multivariate reference proof","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Integer polynomial identity"]}
 });
 export function validateRequest(request){
  if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
@@ -41,6 +47,12 @@ export function validateRequest(request){
 export function execute(request){
  const {mode,args:a}=validateRequest(request);
  switch(mode){
+ case "exp-integral":{const p=JSON.parse(a[0]),q=JSON.parse(a[1]),r=ame.solveExponentialIntegral(p,q);return r.schema?{...r,verification:ame.verifyExponentialIntegral(p,q,r)}:r}
+ case "rational-exp-integral":return ame.integrateRationalExponential(a[0],JSON.parse(a[1]),a[2]);
+ case "finite-law":{const table=JSON.parse(a[0]),r=ame.assessFiniteLaw(table,JSON.parse(a[1]),JSON.parse(a[2]));return r.schema?{...r,table,verification:ame.verifyFiniteLaw(table,r)}:r}
+ case "finite-discover":return ame.discoverFiniteLaws(JSON.parse(a[0]),JSON.parse(a[1]));
+ case "decide-universal":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.decideUniversalFragment(p,g);return r.status==="ENTAILED"?{...r,verification:ame.verifyUniversalDecision(p,g,r)}:r.status==="REFUTED"?{...r,verification:ame.verifyFiniteCountermodel(p,g,r.model)}:r}
+ case "formal-multivariate-export":return ame.exportFormalMultivariate(a[0]);
  case "reason":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.reasonFirstOrder(p,g);return r.status==="PROVED"?{...r,verification:ame.verifyFirstOrder(p,g,r.proof)}:r.status==="REFUTED"?{...r,verification:ame.verifyFiniteCountermodel(p,g,r.model)}:r}
  case "elementary-integral":return ame.integrateElementary(JSON.parse(a[0]),a[1]);
  case "rational-claim":{const r=ame.assessRationalIdentity(...a);return ["PROVED","REFUTED"].includes(r.status)?{...r,verification:ame.verifyRationalIdentity(r)}:r}
@@ -77,9 +89,10 @@ export function execute(request){
  }
 }
 const MAX_FINDINGS=128;
+const findingId=r=>JSON.stringify([r.schema,r.left,r.right,r.variable??null,r.table??null]);
 function validateFinding(record){
  const r=structuredClone(record);delete r.verification;
- const verify=r.schema==="ame-rational-identity-v1"?ame.verifyRationalIdentity:r.schema==="ame-circle-identity-v1"?ame.verifyCircleIdentity:null;
+ const verify=r.schema==="ame-rational-identity-v1"?ame.verifyRationalIdentity:r.schema==="ame-circle-identity-v1"?ame.verifyCircleIdentity:r.schema==="ame-finite-law-v1"?x=>ame.verifyFiniteLaw(x.table,x):null;
  if(!verify||!["PROVED","REFUTED"].includes(r.status)||verify(r).status!=="VALID")throw Error("Invalid extended finding");
  return r;
 }
@@ -90,16 +103,16 @@ export function validateSession(session){
  const history=session.history.map(validateRequest);
  const graph=ame.restoreKnowledgeGraph(session.graph).snapshot();
  const findings=session.findings??[];if(!Array.isArray(findings)||findings.length>MAX_FINDINGS)throw Error("Extended findings budget");
- const checked=findings.map(validateFinding);const ids=checked.map(r=>JSON.stringify([r.schema,r.left,r.right,r.variable??null]));if(new Set(ids).size!==ids.length)throw Error("Duplicate extended finding");
+ const checked=findings.map(validateFinding);const ids=checked.map(r=>findingId(r));if(new Set(ids).size!==ids.length)throw Error("Duplicate extended finding");
  return {schema:"ame-workstation-v1",history,graph,findings:checked};
 }
 export function appendRequest(session,request,result){
  const r=validateRequest(request);
  const records=["discover","campaign"].includes(r.mode)?result.graph.records:r.mode==="claim"?[result]:[];
  let snapshot=session.graph;if(records.length){const graph=ame.restoreKnowledgeGraph(session.graph);for(const item of records)graph.add(item.left,item.right,item.origin);snapshot=graph.snapshot()}
- const findings=new Map((session.findings??[]).map(r=>[JSON.stringify([r.schema,r.left,r.right,r.variable??null]),r]));
- const extended=["rational-discover","circle-discover"].includes(r.mode)?result.records:["rational-claim","circle-claim"].includes(r.mode)?[result]:[];
- for(const item of extended){if(!["PROVED","REFUTED"].includes(item.status))continue;const checked=validateFinding(item),id=JSON.stringify([checked.schema,checked.left,checked.right,checked.variable??null]);if(!findings.has(id))findings.set(id,checked)}
+ const findings=new Map((session.findings??[]).map(r=>[findingId(r),r]));
+ const extended=r.mode==="finite-discover"?result.records.map(x=>({...x,table:result.table})):["rational-discover","circle-discover"].includes(r.mode)?result.records:["rational-claim","circle-claim","finite-law"].includes(r.mode)?[result]:[];
+ for(const item of extended){if(!["PROVED","REFUTED"].includes(item.status))continue;const checked=validateFinding(item),id=findingId(checked);if(!findings.has(id))findings.set(id,checked)}
  if(findings.size>MAX_FINDINGS)throw Error("Extended findings budget; export session and start a new one");
  const next={schema:"ame-workstation-v1",history:[r,...session.history].slice(0,MAX_HISTORY),graph:snapshot,findings:[...findings.values()]};
  if(JSON.stringify(next).length>MAX_GRAPH)throw Error("Session size limit");return next;

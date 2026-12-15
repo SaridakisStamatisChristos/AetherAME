@@ -9,7 +9,7 @@ const server=createWorkstationServer();server.listen(0,"127.0.0.1");await once(s
 const url="http://127.0.0.1:"+server.address().port,context=await browser.newContext(),errors=[];
 const STORAGE="aetherame-workstation-v1";
 async function openPage(){const p=await context.newPage();p.on("pageerror",e=>errors.push(String(e)));await p.goto(url);await ready(p);return p}
-async function ready(p){await p.waitForFunction(()=>document.documentElement.dataset.ameReady==="true"&&document.querySelectorAll("#modes button").length===32&&!document.querySelector("#run").disabled,{},{timeout:30000})}
+async function ready(p){await p.waitForFunction(()=>document.documentElement.dataset.ameReady==="true"&&document.querySelectorAll("#modes button").length===38&&!document.querySelector("#run").disabled,{},{timeout:30000})}
 async function run(p,mode,args){
  await ready(p);await p.locator('[data-mode="'+mode+'"]').click();
  if(args)for(let i=0;i<args.length;i++)await p.locator("#fields textarea").nth(i).fill(args[i]);
@@ -39,5 +39,5 @@ try{
  await second.waitForFunction(()=>document.querySelector("#status").textContent.startsWith("Rejected:"));
  await second.setViewportSize({width:390,height:844});assert.equal(await second.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,"mobile horizontal overflow");
  assert.deepEqual(errors,[],"uncaught browser errors");
- console.log(engine+": all 32 worker modes, multi-tab CAS, recovery, tampered import and responsive layout passed.");
+ console.log(engine+": all 38 worker modes, multi-tab CAS, recovery, tampered import and responsive layout passed.");
 }finally{await context.close();await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r))}

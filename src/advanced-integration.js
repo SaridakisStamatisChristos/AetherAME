@@ -1,3 +1,4 @@
+import {solveExponentialIntegral} from "./exponential-integral.js";
 import {exactToolkit} from "./exact-tools.js";
 import {elementaryCalculus} from "./elementary-calculus.js";
 import {verifyElementaryCalculus} from "./elementary-checker.js";
@@ -33,6 +34,7 @@ function advancedIntegration(make,base,verify){
     for(let i=0;i<factors.length;i++){
      const [tag,g]=factors[i];if(!["exp","sin","cos"].includes(tag))continue;
      const a=poly(g),p=poly(M(...factors.filter((_,j)=>j!==i)));
+     if(tag==="exp"&&a&&a.length>2&&p!==null){const r=solveExponentialIntegral(k.out(p),k.out(a));if(r.status==="INTEGRATED")return M(ast(k.poly(r.coefficient)),["exp",g]);}
      if(!a||a.length!==2||!a[1][0]||p===null||p.length>5)continue;
      const slope=a[1];let term=p,scale=div(O,slope),terms=[],kind=tag;
      for(let j=0;term.length;j++){

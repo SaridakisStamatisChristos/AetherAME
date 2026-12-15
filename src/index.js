@@ -34,3 +34,4 @@ export {solveExponentialIntegral,verifyExponentialIntegral} from "./exponential-
 export {assessFiniteLaw,verifyFiniteLaw,discoverFiniteLaws,verifyFiniteDiscovery} from "./finite-algebra.js";
 export {decideUniversalFragment,verifyUniversalDecision} from "./universal-decision.js";
 export {exportFormalMultivariate} from "./formal-multivariate.js";
+export {integrateRationalExponential,verifyRationalExponentialIntegral} from "./rational-exp-integral.js";
