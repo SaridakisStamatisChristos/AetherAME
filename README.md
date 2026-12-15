@@ -4,7 +4,7 @@
 
 ## Start
 
-Requires Node.js 22 or newer and a modern browser. No npm dependencies, accounts, API keys, GPU or Internet connection needed after obtaining the source.
+Requires Node.js 22.13 or newer and a modern browser. No npm dependencies, accounts, API keys, GPU or Internet connection needed after obtaining the source.
 
 ```sh
 npm test
@@ -38,12 +38,26 @@ Use standard shell-appropriate quoting on Windows. The library exports the core 
 
 [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Algebra](docs/ALGEBRA.md) · [Proofs](docs/PROOFS.md) · [Transmutation](docs/TRANSMUTATION.md) · [Discovery](docs/DISCOVERY.md) · [Workstation](docs/WORKSTATION.md) · [Continuation](docs/CONTINUATION.md)
 
-Scope: bounded exact rational polynomial mathematics, univariate algebra, classical propositional deduction, selected real plane curves and polynomial calculus. Not a general CAS, first-order theorem prover or claim of novel mathematics. Numerical plots are approximate. Unsupported operations and exhausted budgets are reported explicitly.
+Scope: bounded exact rational polynomial mathematics, univariate and multivariate algebra, propositional and first-order deduction, finite countermodels, general quadratic plane curves, rational and selected elementary calculus. Not an unrestricted CAS, complete first-order decision procedure or claim of novel mathematics. Numerical plots are approximate. Unsupported operations and exhausted budgets are reported explicitly.
 
 The original prototype is preserved in [archive/](archive/README.md) as a historical artifact, not served by the workstation.
 
-**Version:** 1.1.0-rc.1 (gap-closure candidate; v1.0.0 remains the published baseline). **License:** [MIT](LICENSE). Release publication is gated on successful CI.
+**Version:** 1.1.0-rc.2 (gap-closure candidate; v1.0.0 remains the published baseline). **License:** [MIT](LICENSE). Release publication is gated on successful CI.
 
 ## Gap-closure branch extensions
 
-See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 22 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
+See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 29 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
+
+## Remaining-gap campaign
+
+[FINAL_CLOSURE.md](docs/FINAL_CLOSURE.md) documents the formal reference kernel, verified proof/model portfolio, rational and trigonometric discovery, advanced integration, and SQLite recovery. CLI examples:
+
+```sh
+npm run ame -- sqlite-claim 'x+x' '2*x' graph.sqlite
+npm run ame -- sqlite-graph graph.sqlite
+npm run ame -- rational-claim '(x^2-1)/(x-1)' 'x+1'
+npm run ame -- circle-claim 's^2+c^2' '1'
+npm run ame -- formal-export '(x+1)^2=x^2+2*x+1'
+```
+
+Coq is optional for checking exported proof source; it is not required for the browser or ordinary CLI. The legacy JSON graph format remains portable. For durable concurrent CLI storage use SQLite.

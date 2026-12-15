@@ -54,7 +54,7 @@ try{
   return r.result.value;
  }
  const status=()=>evaluate("document.querySelector('#status')?.textContent");
- const ready=()=>until(()=>evaluate("document.documentElement.dataset.ameReady==='true' && document.querySelectorAll('#modes button').length===22 && document.querySelector('#run')?.disabled===false"),"workstation ready");
+ const ready=()=>until(()=>evaluate("document.documentElement.dataset.ameReady==='true' && document.querySelectorAll('#modes button').length===29 && document.querySelector('#run')?.disabled===false"),"workstation ready");
  const click=id=>evaluate("document.getElementById("+JSON.stringify(id)+").click()");
  async function run(mode,args){
   await ready();

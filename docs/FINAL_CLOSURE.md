@@ -20,3 +20,6 @@ Coq 8.18.0 actually installed and invoked in run 49424912991; first attempt fail
 
 ## Proof-search strengthening
 Horn forward saturation with indexed ground facts, quantified term matching and conjunctive joins, function construction, bounded ground instantiation of otherwise-unbound variables, and independently checked sequent DAG reconstruction. The strategy is used before the general proof/model portfolio. No saturation exhaustion is claimed as refutation. Long 35-step chain and quantified join fixtures added.
+
+## Workstation and interoperability
+29 browser modes, including first-order proof/countermodel, advanced integration, rational/circle claims and experiments, and downloadable Coq source. Extended findings have a backward-compatible optional session field, independently verified on import, with a 128-finding cap and no silent eviction. Existing polynomial graph format is unchanged. Node minimum is 22.13 to support SQLite. Candidate version 1.1.0-rc.2. Coq source generation explicitly differs from completed machine verification. Second Coq repair keeps the Boolean zero-check expression folded until eqb reflection; no admit. All new gates pending final observed CI.

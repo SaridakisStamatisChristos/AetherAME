@@ -22,7 +22,14 @@ export const modes=Object.freeze({
 "conic":{"label":"General conic transmutation","example":["x^2+x*y+y^2=2","x","y"],"fields":["Quadratic equation","Horizontal variable","Vertical variable"]},
 "rational-integral":{"label":"Exact rational integration","example":["1/(x^2-2)^2","x"],"fields":["Rational expression","Variable"]},
 "elementary":{"label":"Elementary-function calculus","example":["[\"sin\",[\"mul\",[\"q\",\"2\"],[\"var\",\"x\"]]]","x","derivative"],"fields":["Analytic AST JSON","Variable","Operation"]},
-"campaign":{"label":"Multi-seed discovery campaign","example":["[{\"seed\":42,\"expressions\":48,\"pairs\":16},{\"seed\":7,\"expressions\":48,\"pairs\":16}]"],"fields":["Configurations JSON"]}
+"campaign":{"label":"Multi-seed discovery campaign","example":["[{\"seed\":42,\"expressions\":48,\"pairs\":16},{\"seed\":7,\"expressions\":48,\"pairs\":16}]"],"fields":["Configurations JSON"]},
+"reason":{"label":"First-order proof / countermodel","example":["[[\"pred\",\"P\",[\"const\",\"a\"]]]","[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]"],"fields":["Premises JSON","Goal JSON"]},
+"elementary-integral":{"label":"Advanced elementary integration","example":["[\"mul\",[\"var\",\"x\"],[\"exp\",[\"var\",\"x\"]]]","x"],"fields":["Analytic AST JSON","Variable"]},
+"rational-claim":{"label":"Rational identity / domain","example":["(x^2-1)/(x-1)","x+1","x"],"fields":["Left expression","Right expression","Variable"]},
+"circle-claim":{"label":"Trigonometric polynomial identity","example":["s^2+c^2","1"],"fields":["Left expression (s=sin, c=cos)","Right expression"]},
+"rational-discover":{"label":"Rational discovery","example":["{\"seed\":42,\"expressions\":32,\"pairs\":12}"],"fields":["Configuration JSON"]},
+"circle-discover":{"label":"Trigonometric discovery","example":["{\"seed\":42,\"expressions\":32,\"pairs\":12}"],"fields":["Configuration JSON"]},
+"formal-export":{"label":"Coq proof source export","example":["(x+1)^2=x^2+2*x+1","x"],"fields":["Integer polynomial identity","Variable"]}
 });
 export function validateRequest(request){
  if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
@@ -31,6 +38,13 @@ export function validateRequest(request){
 export function execute(request){
  const {mode,args:a}=validateRequest(request);
  switch(mode){
+ case "reason":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.reasonFirstOrder(p,g);return r.status==="PROVED"?{...r,verification:ame.verifyFirstOrder(p,g,r.proof)}:r.status==="REFUTED"?{...r,verification:ame.verifyFiniteCountermodel(p,g,r.model)}:r}
+ case "elementary-integral":return ame.integrateElementary(JSON.parse(a[0]),a[1]);
+ case "rational-claim":{const r=ame.assessRationalIdentity(...a);return ["PROVED","REFUTED"].includes(r.status)?{...r,verification:ame.verifyRationalIdentity(r)}:r}
+ case "circle-claim":{const r=ame.assessCircleIdentity(...a);return ["PROVED","REFUTED"].includes(r.status)?{...r,verification:ame.verifyCircleIdentity(r)}:r}
+ case "rational-discover":return ame.discoverRational(JSON.parse(a[0]));
+ case "circle-discover":return ame.discoverCircle(JSON.parse(a[0]));
+ case "formal-export":return {...ame.exportFormalIdentity(...a),status:"SOURCE_GENERATED_NOT_CHECKED"};
  case "identity":{const certificate=ame.analyze(a[0]);return {certificate,verification:ame.check(a[0],certificate)}}
  case "independent":return ame.inspectPolynomial(a[0]);
  case "factor-full":{const p=JSON.parse(a[0]),result=ame.factorOverQ(p);return {...result,verification:ame.verifyCompleteFactorization(p,result)}}
@@ -56,19 +70,32 @@ export function execute(request){
  default:throw Error("Unknown mode");
  }
 }
-export function emptySession(){return {schema:"ame-workstation-v1",history:[],graph:{schema:"ame-discovery-graph-v1",records:[]}}}
+const MAX_FINDINGS=128;
+function validateFinding(record){
+ const r=structuredClone(record);delete r.verification;
+ const verify=r.schema==="ame-rational-identity-v1"?ame.verifyRationalIdentity:r.schema==="ame-circle-identity-v1"?ame.verifyCircleIdentity:null;
+ if(!verify||!["PROVED","REFUTED"].includes(r.status)||verify(r).status!=="VALID")throw Error("Invalid extended finding");
+ return r;
+}
+export function emptySession(){return {schema:"ame-workstation-v1",history:[],graph:{schema:"ame-discovery-graph-v1",records:[]},findings:[]}}
 export function validateSession(session){
  if(!session||session.schema!=="ame-workstation-v1"||!Array.isArray(session.history)||session.history.length>MAX_HISTORY)throw Error("Invalid session");
  if(JSON.stringify(session).length>MAX_GRAPH)throw Error("Session size limit");
  const history=session.history.map(validateRequest);
  const graph=ame.restoreKnowledgeGraph(session.graph).snapshot();
- return {schema:"ame-workstation-v1",history,graph};
+ const findings=session.findings??[];if(!Array.isArray(findings)||findings.length>MAX_FINDINGS)throw Error("Extended findings budget");
+ const checked=findings.map(validateFinding);const ids=checked.map(r=>JSON.stringify([r.schema,r.left,r.right,r.variable??null]));if(new Set(ids).size!==ids.length)throw Error("Duplicate extended finding");
+ return {schema:"ame-workstation-v1",history,graph,findings:checked};
 }
 export function appendRequest(session,request,result){
  const r=validateRequest(request);
  const records=["discover","campaign"].includes(r.mode)?result.graph.records:r.mode==="claim"?[result]:[];
  let snapshot=session.graph;if(records.length){const graph=ame.restoreKnowledgeGraph(session.graph);for(const item of records)graph.add(item.left,item.right,item.origin);snapshot=graph.snapshot()}
- const next={schema:"ame-workstation-v1",history:[r,...session.history].slice(0,MAX_HISTORY),graph:snapshot};
+ const findings=new Map((session.findings??[]).map(r=>[JSON.stringify([r.schema,r.left,r.right,r.variable??null]),r]));
+ const extended=["rational-discover","circle-discover"].includes(r.mode)?result.records:["rational-claim","circle-claim"].includes(r.mode)?[result]:[];
+ for(const item of extended){if(!["PROVED","REFUTED"].includes(item.status))continue;const checked=validateFinding(item),id=JSON.stringify([checked.schema,checked.left,checked.right,checked.variable??null]);if(!findings.has(id))findings.set(id,checked)}
+ if(findings.size>MAX_FINDINGS)throw Error("Extended findings budget; export session and start a new one");
+ const next={schema:"ame-workstation-v1",history:[r,...session.history].slice(0,MAX_HISTORY),graph:snapshot,findings:[...findings.values()]};
  if(JSON.stringify(next).length>MAX_GRAPH)throw Error("Session size limit");return next;
 }
 export function importGraph(session,graph){

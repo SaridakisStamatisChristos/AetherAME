@@ -57,8 +57,8 @@ Lemma zero_sound : forall p, zero_poly p = true -> forall x, eval p x = 0.
 Proof.
  induction p as [|a p IH]; intros H x.
  - reflexivity.
- - change (a + x * eval p x = 0). unfold zero_poly in H. simpl in H. apply andb_true_iff in H as [Ha Hp].
-   apply Z.eqb_eq in Ha. change (zero_poly p = true) in Hp.
+ - change (a + x * eval p x = 0). change ((Z.eqb 0 a && zero_poly p) = true) in H.
+   apply andb_true_iff in H as [Ha Hp]. apply Z.eqb_eq in Ha.
    rewrite (IH Hp x). rewrite <- Ha. ring.
 Qed.
 Definition check (a b:expr) : bool :=
