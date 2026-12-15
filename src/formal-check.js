@@ -3,6 +3,7 @@ import {mkdtempSync,writeFileSync,copyFileSync,rmSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath} from "node:url";
+import {exportFormalMultivariate} from "./formal-multivariate.js";
 import {exportFormalIdentity} from "./formal-export.js";
 import {exportFormalRationalIdentity,exportFormalFirstOrder} from "./formal-extended.js";
 import {exportFormalPropositional} from "./formal-propositional.js";
@@ -14,6 +15,7 @@ export function checkFormalStatement(kind,input,options={}){
  let generated,dependency=null;
  try{
   if(kind==="integer"){generated=exportFormalIdentity(input.source,input.variable);dependency="Polynomial"}
+  else if(kind==="multivariate"){generated=exportFormalMultivariate(input.source);dependency="Multivariate"}
   else if(kind==="rational")generated=exportFormalRationalIdentity(input.source);
   else if(kind==="fol")generated=exportFormalFirstOrder(input.premises,input.goal);
   else if(kind==="prop"){generated=exportFormalPropositional(input.premises,input.goal);dependency="Propositional"}

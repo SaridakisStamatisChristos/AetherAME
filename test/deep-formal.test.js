@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {exportFormalMultivariate} from "../src/formal-multivariate.js";
+test("multivariate reference source is constructor-only with independent variables",()=>{const r=exportFormalMultivariate("(x+y)^2=x^2+2*x*y+y^2");assert.equal(r.status,"SOURCE_GENERATED_NOT_CHECKED");assert.deepEqual(r.variables,{x:0,y:1});assert.match(r.coq,/apply check_sound/);assert.throws(()=>exportFormalMultivariate("x/y=1"));assert.throws(()=>exportFormalMultivariate("x=x. Admitted."))});

@@ -33,3 +33,4 @@ export {exportFormalPropositional} from "./formal-propositional.js";
 export {solveExponentialIntegral,verifyExponentialIntegral} from "./exponential-integral.js";
 export {assessFiniteLaw,verifyFiniteLaw,discoverFiniteLaws,verifyFiniteDiscovery} from "./finite-algebra.js";
 export {decideUniversalFragment,verifyUniversalDecision} from "./universal-decision.js";
+export {exportFormalMultivariate} from "./formal-multivariate.js";

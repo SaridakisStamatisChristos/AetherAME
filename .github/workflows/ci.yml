@@ -79,5 +79,7 @@ jobs:
       - run: cd formal && coqc ExtendedFixtures.v
       - run: node scripts/formal-propositional-fixtures.mjs
       - run: cd formal && coqc Propositional.v && coqc PropositionalFixtures.v
-      - run: cd formal && coqchk Polynomial Fixtures ExtendedFixtures Propositional PropositionalFixtures
+      - run: node scripts/formal-multivariate-fixtures.mjs
+      - run: cd formal && coqc Multivariate.v && coqc MultivariateFixtures.v
+      - run: cd formal && coqchk Polynomial Fixtures ExtendedFixtures Propositional PropositionalFixtures Multivariate MultivariateFixtures
       - run: node scripts/formal-check-smoke.mjs
