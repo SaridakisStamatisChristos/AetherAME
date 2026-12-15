@@ -46,7 +46,7 @@ The original prototype is preserved in [archive/](archive/README.md) as a histor
 
 ## Gap-closure branch extensions
 
-See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 38 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
+See [gap closure ledger](docs/GAP_CLOSURE.md) for precise support and remaining obligations. The workstation now exposes 39 modes, including exact real-root isolation, quantified proofs, full bounded factorization, general conics, rational integration and elementary calculus. CLI subcommands: independent, factor-full, multifactor, multirational, roots, real-inequality, first-order, conic, rational-integral, elementary, campaign. Existing commands remain compatible.
 
 ## Remaining-gap campaign
 
@@ -69,3 +69,5 @@ With Coq installed locally, `npm run ame -- formal-check rational '(x^2-y^2)/(x-
 ## Deep closure candidate
 
 [DEEP_CLOSURE.md](docs/DEEP_CLOSURE.md) documents exact polynomial/rational hyperexponential integration, a decidable first-order relational fragment, exhaustive finite algebra discovery, crash-recoverable JSON locks and multivariate formal reference checking. CLI commands: exp-integral, rational-exp-integral, decide-universal, finite-law, finite-discover, formal-multivariate-export, formal-check multivariate. JSON now uses a persistent SQLite guard sidecar plus interoperable marker. Do not remove the guard while any writer can be active; pre-upgrade legacy markers remain fail-closed. Prefer SQLite for maximum transactional durability.
+
+The EPR decision engine handles function-free existential-universal prenex satisfiability (including entailment by dualizing the goal) within finite model budgets. CLI decide-epr. For old-format lock markers only, after stopping every pre-upgrade writer, run `npm run ame -- recover-json-lock graph.json CONFIRMED_ALL_LEGACY_WRITERS_STOPPED`; the marker is quarantined, not erased. New lock markers recover automatically.

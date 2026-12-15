@@ -44,3 +44,11 @@ export async function updateKnowledgeGraph(path,claims,options={}){
   const state=await persist(file,graph);return {...state,records:results,graph:graph.snapshot()};
  },options);
 }
+
+// Offline operator action. Validate the authoritative JSON first; preserve
+// the old marker under a unique recovery name rather than deleting it.
+export async function recoverLegacyJSONLock(path,confirmation){
+ if(confirmation!=="CONFIRMED_ALL_LEGACY_WRITERS_STOPPED")throw new GraphLockError("Stop all pre-upgrade writers and explicitly confirm quiescence");
+ await load(path);
+ return withLock(path,async file=>{const state=await load(file);return {status:"RECOVERED",digest:state.digest}},{recoverLegacy:confirmation});
+}

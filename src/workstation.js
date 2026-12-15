@@ -38,7 +38,8 @@ export const modes=Object.freeze({
 "finite-law":{"label":"Finite algebra identity","example":["[[0,1],[1,0]]","[\"op\",[\"v\",0],[\"v\",1]]","[\"op\",[\"v\",1],[\"v\",0]]"],"fields":["Operation table JSON","Left term JSON","Right term JSON"]},
 "finite-discover":{"label":"Finite algebra discovery","example":["[[0,1,2],[1,2,0],[2,0,1]]","{\"seed\":7,\"terms\":24,\"pairs\":12}"],"fields":["Operation table JSON","Configuration JSON"]},
 "decide-universal":{"label":"Decidable relational logic fragment","example":["[[\"forall\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]"],"fields":["Universal premises JSON","Existential or ground goal JSON"]},
-"formal-multivariate-export":{"label":"Coq multivariate reference proof","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Integer polynomial identity"]}
+"formal-multivariate-export":{"label":"Coq multivariate reference proof","example":["(x+y)^2=x^2+2*x*y+y^2"],"fields":["Integer polynomial identity"]},
+"decide-epr":{"label":"Bernays–Schönfinkel relational decision","example":["[[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]]","[\"exists\",[\"pred\",\"P\",[\"bound\",0]]]"],"fields":["Prenex premises JSON","Goal JSON"]}
 });
 export function validateRequest(request){
  if(!request||typeof request!=="object"||!Object.hasOwn(modes,request.mode)||!Array.isArray(request.args)||request.args.length!==modes[request.mode].fields.length||!request.args.every(s=>typeof s==="string"&&s.length<=MAX_TEXT))throw Error("Invalid workstation request");
@@ -51,6 +52,7 @@ export function execute(request){
  case "rational-exp-integral":return ame.integrateRationalExponential(a[0],JSON.parse(a[1]),a[2]);
  case "finite-law":{const table=JSON.parse(a[0]),r=ame.assessFiniteLaw(table,JSON.parse(a[1]),JSON.parse(a[2]));return r.schema?{...r,table,verification:ame.verifyFiniteLaw(table,r)}:r}
  case "finite-discover":return ame.discoverFiniteLaws(JSON.parse(a[0]),JSON.parse(a[1]));
+ case "decide-epr":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.decideEPR(p,g);return ["ENTAILED","REFUTED"].includes(r.status)?{...r,verification:ame.verifyEPR(p,g,r)}:r}
  case "decide-universal":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.decideUniversalFragment(p,g);return r.status==="ENTAILED"?{...r,verification:ame.verifyUniversalDecision(p,g,r)}:r.status==="REFUTED"?{...r,verification:ame.verifyFiniteCountermodel(p,g,r.model)}:r}
  case "formal-multivariate-export":return ame.exportFormalMultivariate(a[0]);
  case "reason":{const p=JSON.parse(a[0]),g=JSON.parse(a[1]),r=ame.reasonFirstOrder(p,g);return r.status==="PROVED"?{...r,verification:ame.verifyFirstOrder(p,g,r.proof)}:r.status==="REFUTED"?{...r,verification:ame.verifyFiniteCountermodel(p,g,r.model)}:r}

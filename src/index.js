@@ -35,3 +35,4 @@ export {assessFiniteLaw,verifyFiniteLaw,discoverFiniteLaws,verifyFiniteDiscovery
 export {decideUniversalFragment,verifyUniversalDecision} from "./universal-decision.js";
 export {exportFormalMultivariate} from "./formal-multivariate.js";
 export {integrateRationalExponential,verifyRationalExponentialIntegral} from "./rational-exp-integral.js";
+export {decideEPR,verifyEPR} from "./epr.js";
